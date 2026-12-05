@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chip Architecture</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --grid-line: rgba(255, 255, 255, 0.045);
+      --surface: rgba(255, 255, 255, 0.02);
+      --line: rgba(255, 255, 255, 0.10);
+      --line-soft: rgba(255, 255, 255, 0.07);
+      --line-strong: rgba(255, 255, 255, 0.22);
+      --text: #f4f4f5;
+      --text-sec: #a1a1aa;
+      --muted: #71717a;
+      --plane-lbl: #52525b;
+      --pill-fg: #d4d4d8;
+      --pill-border: rgba(255, 255, 255, 0.20);
+      --pill-hover: rgba(255, 255, 255, 0.42);
+      --blue: #2b8aff;
+      --blue-soft: rgba(43, 138, 255, 0.15);
+      --blue-text: #58a6ff;
+      --pad-bg: #070708;
+      --pkg-bg: #0d0d10;
+      --die-bg: #09090b;
+      --blk-bg: rgba(255, 255, 255, 0.02);
+      --wire-idle: rgba(255, 255, 255, 0.16);
+      --bar-bg: rgba(255, 255, 255, 0.08);
+      --bar-fg: rgba(255, 255, 255, 0.32);
+    }
+
+    html.light {
+      --bg: #fafafa;
+      --grid-line: rgba(0, 0, 0, 0.05);
+      --surface: #ffffff;
+      --line: rgba(0, 0, 0, 0.10);
+      --line-soft: rgba(0, 0, 0, 0.07);
+      --line-strong: rgba(0, 0, 0, 0.20);
+      --text: #09090b;
+      --text-sec: #52525b;
+      --muted: #71717a;
+      --plane-lbl: #a1a1aa;
+      --pill-fg: #27272a;
+      --pill-border: rgba(0, 0, 0, 0.16);
+      --pill-hover: rgba(0, 0, 0, 0.42);
+      --blue: #0066ff;
+      --blue-soft: rgba(0, 102, 255, 0.10);
+      --blue-text: #0055d4;
+      --pad-bg: #ffffff;
+      --pkg-bg: #f4f4f5;
+      --die-bg: #ffffff;
+      --blk-bg: #fafafa;
+      --wire-idle: rgba(0, 0, 0, 0.18);
+      --bar-bg: rgba(0, 0, 0, 0.08);
+      --bar-fg: rgba(0, 0, 0, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 50%, transparent 20%, var(--bg) 92%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 96px 96px, 96px 96px;
+      background-position: center center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 1220px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill {
+      appearance: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      color: var(--pill-fg);
+      border: 1px solid var(--pill-border);
+      border-radius: 9999px;
+      padding: 7px 16px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--pill-hover);
+      color: var(--text);
+    }
+
+    .pill.active {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-text);
+    }
+
+    /* 3-Stage Flow: Input -> Chip Architecture -> Output */
+    .flow {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (min-width: 1020px) {
+      .flow {
+        grid-template-columns: 236px minmax(0, 1fr) 236px;
+        gap: 24px;
+        align-items: center;
+      }
+    }
+
+    .stage {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stage-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .pad-frame {
+      width: 236px;
+      height: 236px;
+      border: 1px solid var(--line-strong);
+      border-radius: 14px;
+      background: var(--pad-bg);
+      overflow: hidden;
+      position: relative;
+      touch-action: none;
+    }
+
+    .pad-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      image-rendering: pixelated;
+    }
+
+    /* Center Chip Diagram */
+    .chip-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .chip-svg-wrap {
+      width: 100%;
+      max-width: 670px;
+    }
+
+    .chip-svg-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    /* Dimming when a team member is selected */
+    svg.owner-mode .own-item {
+      opacity: 0.20;
+      transition: opacity 0.2s ease;
+    }
+
+    svg.owner-mode .own-item.owner-hit {
+      opacity: 1;
+    }
+
+    .die-block {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .die-block rect.blk-bg,
+    .die-block circle.blk-bg {
+      fill: var(--blk-bg);
+      stroke: var(--line-strong);
+      stroke-width: 1.1;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+
+    .die-block:hover rect.blk-bg,
+    .die-block:hover circle.blk-bg,
+    .die-block.lit rect.blk-bg,
+    .die-block.lit circle.blk-bg,
+    .die-block.owner-hit rect.blk-bg,
+    .die-block.owner-hit circle.blk-bg {
+      fill: var(--blue-soft);
+      stroke: var(--blue);
+      filter: drop-shadow(0 0 8px rgba(43, 138, 255, 0.24));
+    }
+
+    .pkg-ring {
+      fill: var(--pkg-bg);
+      stroke: var(--line-strong);
+      stroke-width: 1.2;
+      transition: fill 0.2s ease, stroke 0.2s ease, filter 0.2s ease;
+    }
+
+    .pkg-ring.owner-hit {
+      stroke: var(--blue);
+      filter: drop-shadow(0 0 10px rgba(43, 138, 255, 0.22));
+    }
+
+    .wire {
+      stroke: var(--wire-idle);
+      stroke-width: 1.15;
+      fill: none;
+      transition: stroke 0.18s ease, opacity 0.2s ease;
+    }
+
+    .wire.lit,
+    .wire.owner-hit {
+      stroke: var(--blue);
+      stroke-width: 1.45;
+    }
+
+    .pin-tick {
+      fill: var(--wire-idle);
+      transition: fill 0.18s ease, opacity 0.2s ease;
+    }
+
+    .pin-tick.lit,
+    .pin-tick.owner-hit {
+      fill: var(--blue);
+    }
+
+    .info-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .info-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(148px, 1fr));
+      gap: 8px;
+    }
+
+    .team-grid.hidden {
+      display: none;
+    }
+
+    .team-grid .pill {
+      padding: 6px 14px;
+      font-size: 12.5px;
+      justify-content: center;
+      text-align: center;
+    }
+
+    /* Output Column */
+    .out-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      height: 236px;
+      justify-content: space-between;
+    }
+
+    .pred-class {
+      font-size: 27px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-top: 4px;
+    }
+
+    .pred-bits {
+      font-size: 12px;
+      color: var(--blue-text);
+      margin-top: 4px;
+    }
+
+    .scores {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-sec);
+    }
+
+    .score-row.win .score-top {
+      color: var(--text);
+    }
+
+    .bar-bg {
+      height: 3px;
+      width: 100%;
+      background: var(--bar-bg);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fg {
+      height: 100%;
+      width: 0%;
+      background: var(--bar-fg);
+      border-radius: 999px;
+      transition: width 0.22s ease, background-color 0.22s ease;
+    }
+
+    .score-row.win .bar-fg {
+      background: var(--blue);
+    }
+  </style>
+</head>
+
+<body>
+  <div class="shell">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+      <div class="pills" id="preset-pills">
+        <button class="pill active" data-preset="test_1_clean_square">Square</button>
+        <button class="pill" data-preset="test_2_clean_triangle">Triangle</button>
+        <button class="pill" data-preset="test_3_clean_circle">Circle</button>
+        <button class="pill" data-preset="test_4_noisy_square">Noisy Square</button>
+        <button class="pill" data-preset="test_5_noisy_circle">Noisy Circle</button>
+        <button class="pill" data-preset="test_6_noisy_triangle">Noisy Triangle</button>
+      </div>
+      <div class="pills">
+        <button class="pill active" id="btn-animate">Start</button>
+        <button class="pill" id="btn-fill">Fill</button>
+        <button class="pill" id="btn-clear">Clear</button>
+      </div>
+    </div>
+
+    <!-- MAIN 3-COLUMN ARCHITECTURE FLOW -->
+    <main class="flow">
+
+      <!-- 1. INPUT -->
+      <section class="stage">
+        <div class="stage-label">
+          <span>Input</span>
+          <span class="mono" id="in-addr-lbl" style="text-transform:none">28&times;28</span>
+        </div>
+        <div class="pad-frame">
+          <canvas id="pad" width="224" height="224"></canvas>
+        </div>
+        <div style="font-size:12px;color:var(--muted)">Select a preset or draw a shape, then click Start.</div>
+      </section>
+
+      <!-- 2. EXACT TOP_BLOCK_DIAGRAM ARCHITECTURE INSIDE CHIP -->
+      <section class="chip-stage">
+        <div class="stage-label" style="width:100%;max-width:640px">
+          <span>Chip Architecture (<span class="mono" style="text-transform:none">top_accelerator</span>)</span>
+          <span class="mono" id="fsm-status" style="text-transform:none;color:var(--blue-text)">S_IDLE</span>
+        </div>
+
+        <div class="chip-svg-wrap">
+          <svg id="chip-svg" viewBox="0 0 688 432" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="sramGrid" width="7" height="7" patternUnits="userSpaceOnUse">
+                <path d="M 7 0 L 0 0 0 7" fill="none" stroke="var(--line-soft)" stroke-width="0.6" />
+              </pattern>
+            </defs>
+
+            <!-- Outer Chip Boundary -->
+            <rect id="pkg-body" class="pkg-ring" x="56" y="16" width="576" height="400" rx="12" />
+            <text x="74" y="35" fill="var(--muted)" font-size="9" class="mono">top_accelerator.v</text>
+
+            <!-- Connected I/O Pins Only -->
+            <g>
+              <rect class="pin-tick own-item" data-owner="hakan" id="p-clk" x="48" y="76" width="8" height="9" rx="1" />
+              <rect class="pin-tick own-item" data-owner="hakan" id="p-rst" x="48" y="106" width="8" height="9"
+                rx="1" />
+              <rect class="pin-tick own-item" data-owner="hakan" id="p-start" x="48" y="136" width="8" height="9"
+                rx="1" />
+              <rect class="pin-tick own-item" data-owner="havva" id="p-in0" x="48" y="316" width="8" height="9"
+                rx="1" />
+
+              <rect class="pin-tick own-item" data-owner="hakan" id="p-done" x="632" y="66" width="8" height="9"
+                rx="1" />
+              <rect class="pin-tick own-item" data-owner="hakan" id="p-valid" x="632" y="78" width="8" height="9"
+                rx="1" />
+              <rect class="pin-tick own-item" data-owner="gizem" id="p-cls" x="632" y="257.5" width="8" height="9"
+                rx="1" />
+              <rect class="pin-tick own-item" data-owner="gizem" id="p-res" x="632" y="354" width="8" height="9"
+                rx="1" />
+            </g>
+
+            <!-- Inner Silicon Die Area -->
+            <rect x="72" y="44" width="550" height="358" rx="5" fill="var(--die-bg)" stroke="var(--line)"
+              stroke-width="1" />
+
+            <!-- CONTROL PLANE Dashed Sub-Region -->
+            <rect x="84" y="52" width="528" height="120" rx="4" fill="none" stroke="var(--line)"
+              stroke-dasharray="4 3" />
+            <text x="92" y="63" fill="var(--plane-lbl)" font-size="7.5" class="mono">CONTROL PLANE</text>
+
+            <!-- DATAPATH & MEMORY PLANE Dashed Sub-Region -->
+            <rect x="84" y="182" width="528" height="208" rx="4" fill="none" stroke="var(--line)"
+              stroke-dasharray="4 3" />
+            <text x="92" y="193" fill="var(--plane-lbl)" font-size="7.5" class="mono">DATAPATH &amp; MEMORY PLANE</text>
+
+            <!-- External Pin Labels (Left & Right) -->
+            <g fill="var(--muted)" font-size="8" class="mono">
+              <text x="43" y="83" text-anchor="end">clk</text>
+              <text x="43" y="113" text-anchor="end">rst_n</text>
+              <text x="43" y="143" text-anchor="end">start</text>
+              <text x="43" y="324" text-anchor="end">acts.hex</text>
+              <text x="644" y="72">done</text>
+              <text x="644" y="85">valid</text>
+              <text x="644" y="255">class[1:0]</text>
+              <text x="644" y="352">result[23:0]</text>
+            </g>
+
+            <!-- ALL ARCHITECTURAL WIRES -->
+            <path id="w-in" class="wire own-item" data-owner="havva" d="M 56 320.5 L 98 320.5" />
+            <path id="w-out" class="wire own-item" data-owner="gizem" d="M 610 262 L 684 262" />
+
+            <path id="w-clk" class="wire own-item" data-owner="hakan" d="M 56 80.5 L 98 80.5" />
+            <path id="w-rst" class="wire own-item" data-owner="hakan" d="M 56 110.5 L 98 110.5" />
+            <path id="w-start" class="wire own-item" data-owner="hakan" d="M 56 140.5 L 98 140.5" />
+
+            <path id="w-fsm-agu" class="wire own-item" data-owner="hakan" d="M 286 114 L 344 114" />
+            <path id="w-agu-fsm" class="wire own-item" data-owner="havva" d="M 344 142 L 286 142" />
+
+            <path id="w-agu-mem" class="wire own-item" data-owner="havva"
+              d="M 500 128 L 514 128 L 514 177 L 91 177 L 91 300 L 98 300 M 91 233 L 98 233" />
+
+            <path id="w-mem-en" class="wire own-item" data-owner="hakan" d="M 146 164 L 146 204 M 146 262 L 146 276" />
+            <path id="w-fsm-mac" class="wire own-item" data-owner="hakan" d="M 208 164 L 208 194 L 302 194 L 302 204" />
+            <path id="w-nc-bias" class="wire own-item" data-owner="hakan"
+              d="M 238 164 L 238 190 L 384 190 L 384 350 L 378 350" />
+            <path id="w-relu-en" class="wire own-item" data-owner="hakan" d="M 264 164 L 264 186 L 466 186 L 466 204" />
+
+            <path id="w-done" class="wire own-item" data-owner="hakan" d="M 286 70.5 L 632 70.5 M 580 70.5 L 580 204" />
+            <path id="w-valid" class="wire own-item" data-owner="hakan"
+              d="M 286 82.5 L 632 82.5 M 552 82.5 L 552 204" />
+
+            <path id="w-mem-mac" class="wire own-item" data-owner="furkan"
+              d="M 204 236 L 226 236 M 204 296 L 226 296" />
+
+            <path id="w-mac-add" class="wire own-item" data-owner="furkan" d="M 378 262 L 389 262" />
+            <path id="w-bias-add" class="wire own-item" data-owner="havva" d="M 378 364 L 400 364 L 400 273" />
+            <path id="w-add-relu" class="wire own-item" data-owner="havva" d="M 411 262 L 422 262" />
+            <path id="w-relu-arg" class="wire own-item" data-owner="gizem"
+              d="M 510 262 L 522 262 M 516 262 L 516 358.5 L 632 358.5" />
+
+            <!-- BALANCED ARCHITECTURAL BLOCKS -->
+            <g class="die-block own-item" id="blk-fsm" data-owner="hakan">
+              <rect class="blk-bg" x="98" y="68" width="188" height="96" rx="4" />
+              <text x="110" y="86" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">control_fsm</text>
+              <line x1="110" y1="94" x2="274" y2="94" stroke="var(--line-soft)" stroke-width="1" />
+              <text x="110" y="110" fill="var(--muted)" font-size="8.5" class="mono">6-State One-Hot Moore</text>
+              <text x="110" y="124" fill="var(--muted)" font-size="8.5" class="mono">Glitch-Free Control Logic</text>
+              <text x="110" y="151" fill="var(--blue-text)" font-size="8.5" class="mono" id="die-state-txt">Q0:
+                IDLE</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-agu" data-owner="havva">
+              <rect class="blk-bg" x="344" y="92" width="156" height="72" rx="4" />
+              <text x="356" y="110" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">agu</text>
+              <line x1="356" y1="118" x2="488" y2="118" stroke="var(--line-soft)" stroke-width="1" />
+              <text x="356" y="134" fill="var(--muted)" font-size="8.5" class="mono">act_addr [9:0]</text>
+              <text x="356" y="148" fill="var(--muted)" font-size="8.5" class="mono">weight_addr [11:0]</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-wrom" data-owner="havva">
+              <rect class="blk-bg" x="98" y="204" width="106" height="58" rx="4" />
+              <rect x="102" y="222" width="98" height="36" fill="url(#sramGrid)" />
+              <text x="106" y="218" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">weight_mem</text>
+              <text x="106" y="244" fill="var(--muted)" font-size="8" class="mono">ROM &middot; 2352&times;4b</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-asram" data-owner="havva">
+              <rect class="blk-bg" x="98" y="276" width="106" height="58" rx="4" />
+              <rect x="102" y="294" width="98" height="36" fill="url(#sramGrid)" />
+              <text x="106" y="290" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">act_mem</text>
+              <text x="106" y="316" fill="var(--muted)" font-size="8" class="mono">RAM &middot; 784&times;4b</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-mac" data-owner="furkan">
+              <rect class="blk-bg" x="226" y="204" width="152" height="112" rx="4" />
+              <text x="238" y="222" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">mac_unit</text>
+              <line x1="238" y1="230" x2="366" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+              <text x="238" y="247" fill="var(--text-sec)" font-size="8.5" class="mono">4b&times;4b Signed Mult</text>
+              <text x="238" y="261" fill="var(--muted)" font-size="8" class="mono">Sign-Ext product [23:0]</text>
+              <line x1="238" y1="271" x2="366" y2="271" stroke="var(--line-soft)" stroke-dasharray="3 2" />
+              <text x="238" y="287" fill="var(--text-sec)" font-size="8.5" class="mono">24-Bit Sat Accum</text>
+              <text x="238" y="302" fill="var(--muted)" font-size="8" class="mono">&plusmn;Overflow Clamp</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-bias" data-owner="havva">
+              <rect class="blk-bg" x="226" y="332" width="152" height="46" rx="4" />
+              <text x="238" y="350" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">bias_mem</text>
+              <text x="238" y="366" fill="var(--muted)" font-size="8" class="mono">3&times;24b Signed ROM</text>
+              <circle class="blk-bg" cx="400" cy="262" r="11" />
+              <text x="400" y="265.5" text-anchor="middle" fill="var(--text)" font-size="11" class="mono">+</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-relu" data-owner="gizem">
+              <rect class="blk-bg" x="422" y="204" width="88" height="116" rx="4" />
+              <text x="432" y="222" fill="var(--text)" font-size="10" font-weight="500" class="mono">relu_unit</text>
+              <line x1="432" y1="230" x2="500" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+              <text x="432" y="248" fill="var(--text-sec)" font-size="8" class="mono">24-Bit MUX</text>
+              <text x="432" y="263" fill="var(--muted)" font-size="8" class="mono">Sign Clamp</text>
+              <text x="432" y="298" fill="var(--muted)" font-size="8" class="mono">max(0, z)</text>
+            </g>
+
+            <g class="die-block own-item" id="blk-argmax" data-owner="gizem">
+              <rect class="blk-bg" x="522" y="204" width="88" height="116" rx="4" />
+              <text x="530" y="222" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">argmax_unit</text>
+              <line x1="530" y1="230" x2="602" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+              <text x="530" y="248" fill="var(--text-sec)" font-size="8" class="mono">24b Comp</text>
+              <text x="530" y="263" fill="var(--muted)" font-size="8" class="mono">Zero-Lag Max</text>
+              <text x="530" y="302" fill="var(--blue-text)" font-size="8.5" class="mono" id="die-cls-txt">OUT: --</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- INFO TOGGLE + 2x2 NON-HIERARCHICAL TEAM GRID -->
+        <div class="info-wrap">
+          <button class="pill info-btn mono" id="btn-team-info" title="Team">i</button>
+          <div class="team-grid hidden" id="team-pills">
+            <button class="pill" data-member="gizem">Gizem Co&#351;kun</button>
+            <button class="pill" data-member="havva">Havva Nur Aslan</button>
+            <button class="pill" data-member="hakan">Hakan Kocada&#287;</button>
+            <button class="pill" data-member="furkan">Furkan Zorlu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. OUTPUT -->
+      <section class="stage">
+        <div class="stage-label">
+          <span>Output</span>
+          <span class="mono" style="text-transform:none">ReLU + Argmax</span>
+        </div>
+
+        <div class="out-box">
+          <div>
+            <div style="font-size:11.5px;color:var(--muted)">Predicted Class</div>
+            <div class="pred-class" id="out-name">&mdash;</div>
+            <div class="pred-bits mono" id="out-bits">Idle</div>
+          </div>
+
+          <div class="scores">
+            <div class="score-row" id="row-0">
+              <div class="score-top">
+                <span>Square</span>
+                <span class="mono" id="val-0">0</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fg" id="bar-0"></div>
+              </div>
+            </div>
+
+            <div class="score-row" id="row-1">
+              <div class="score-top">
+                <span>Triangle</span>
+                <span class="mono" id="val-1">0</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fg" id="bar-1"></div>
+              </div>
+            </div>
+
+            <div class="score-row" id="row-2">
+              <div class="score-top">
+                <span>Circle</span>
+                <span class="mono" id="val-2">0</span>
+              </div>
+              <div class="bar-bg">
+                <div class="bar-fg" id="bar-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    const HW_BUNDLE = { "weights": "F000F000DF00F0F0EF1F111F0F10E0200F1FF001000FF0F00FF0010022000FF0F010E0F00FFF10FF0EFF010210220EEDEEEFFF00102F0000E220013111FDBBCECF0222202FF0F100224441EEC9BBE1323343101111022334440DCDBDD01435332F210F01162644FFACCEC125663220F110F2043763200EF1E34656521102100002245540F0F2143543311E2F00FEF332333100F11125422EF1E2FFF0E00133FEF1FE022210FDEE0FF00EDDE00FFFE0FFFF040F0DEE1110EEDDEE210F1F0FF0100EEDFF1F11FDCCD0120F0FEE0E1FFFEDD001010EEEE00E00FE1EFEF00FEDE003010EE0E01FFEFCFF1002DFFEEF010FFFF0F220F0FFEFEF01F00D00100110F12211F02F01FE11133E12F0FE0E02123201EE010222332F0FF020101343220EDCEEE1322241100010F10343300DEDEDEF1334310D00FE1022324120EEEE01121321FFFEF00112020FEEDDCCD0100231FF0F01F110200FFFEDDCDEF02210011F012F0030FFEEFEEEE0FF00220F2F00FE0F0F10FF1F011F0F000010F10FFF0012F0010EF01EFF0FF00200F20000F100000FF000EF00F101F1F0100F01000F01FF00F1110F0000E10F1FF011F0F001100F1F10FFFF1F000100F10F1FF00E00210FFE000F0F01FEFF100201001FF000F20F00F0E0000EF022020F0F0E10F01FFF10FF0EEFF132221FEFF0F000FE0F10FEFFFE0022210EEEF010E001F0110FFEEFFF111FFDCDEEF10F0110FE1FEDBDCEF0FEEDCBD0FFD00F1F10FDDDCCDF2110ECCBDEE10FF00F000DDCBEE0F2110ECDCCE0001100010EEDDEE012211ECCBCFEFF0FE000FDBCED0023111FDCDEEFF0F10F1F1DCDEF11122200DDEDE11001FF0FFDCEEF01013302FFFE0F0F02F0112F0E1F111222201D00EFF1001010F10E0F00011211001EF1F10010000121202223322231211FFF010F0F113332313021122321210F0E0E11234120F10010F022322411FF011F00322100DF0FE2212031111F01E12003221FFFEFF21122132F00F00112F01E10FF11F301021211F110F02110FF1020002010FF10E1F002FFF0F0100F00F2002FFFF1F0E100F0F01F0F011F0F00E10010E0110F010010101E0E1010E01FF10FF12010010102F310011F0E00E1011002F0FFE0F0F00111011E1010101FF000FE20DF001110111F0F111F11012E0EDE00111321102010E0FF0111F0FFDEF12144434100DEEEDF111101F0CAEE1315331FDEDEE0FFF1F0FFCEBBFE11133340EDCBDDFF110120EDD9CD1230123F0ECBCEFF0F11201DDCCFF112000FECCCE001F0001FFFDDFF1011F0012EEEF1F1000E1221202110FE0F122F3111100F10020423312200FE212312222120F0124465222E0F1F02203524311FF00246633110000F022436532101F0234543300E0F1F01033444120F1F234352210F11D21101364411001F24431F31E0F1FFEF0F3224201E11230D00FF0F00ED11001011011001F11DDEEF1EEFF00FFCDDEFF1101F10EBDCACFFF00FEFBABCBE1FF1F10FECAACCF123431EFCBDAEFFE01FFEDBB9BF02444420EEBABFF0001000CDBCBD0244641EDEBDDEF01110FFDEFDD103334322EEDD1FF0000F2FE0F1F0012153120FFFE0F111E1000FF00F2020F20F00011D0FF000111FF1FFF1010E010010DFF0F1F0F0000F11F010F1000100310020", "biases": [0, 0, 0], "presets": { "test_1_clean_square": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000244444444444444442000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000002444444444444444420000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "test_2_clean_triangle": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002200000000000000000000000000550000000000000000000000000277200000000000000000000000057750000000000000000000000027777200000000000000000000005777750000000000000000000002777777200000000000000000000577777750000000000000000000277777777200000000000000000057777777750000000000000000027777777777200000000000000005777777777750000000000000002777777777777200000000000000577777777777750000000000000277777777777777200000000000057777777777777750000000000027777777777777777200000000005777777777777777750000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "test_3_clean_circle": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002467764200000000000000000015777777775100000000000000027777777777772000000000000017777777777777710000000000005777777777777775000000000002777777777777777720000000000477777777777777774000000000067777777777777777600000000007777777777777777770000000000777777777777777777000000000067777777777777777600000000004777777777777777740000000000277777777777777772000000000005777777777777775000000000000177777777777777100000000000002777777777777200000000000000015777777775100000000000000000024677642000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000", "test_4_noisy_square": "F0E10F2F12F02200FF0111E0D0E01E12EF2F12220F1C3120D2022001F0EFDF240F20D04E21230EF0D03EFECE11EF01BF0020FD0101302003EC2D000001EEEC2010104FFFF20F1E1F0000077257F76E77215DE010F1E1000003477736577777703230001200000F5272507477557140FF2100000007D7F6E36F656751E21000E1FE4776477776756767412FEC0F2FF0E556D775677676735F00F2010F3357457403270667647000E2E0F02E7477227677D724D17012E0E01FF0770376436472765771EEED40E0E0765777674E604466F110E13012F1726477767775756071DFF11F30F07773376675676775130F01F0101067761077165D047050D21EFBD0F0F7177707276774F77F2F12E41E035756E77571E70D616120DFE1CE02372647F4F6717637740E121DFF2F6757665550757F55721F1F21F0FFF1011E211DEFF311DF31DF10000F20F15DF202F00F00000CD1100F000204F01E11F0FD0F001F221FE0D0C01F1EF00F200E0D02E3CB13FF3300113FF14F003F00E1040D141EF42F100201FEFE1E22F01FD3", "test_5_noisy_circle": "CFFF1100F3D3EF12F0110EEFDEB1102012C431E011FA00DE31CD1F101E0C2F3F3004111000D10D1DF112F11E00E2E0EF1E35342F2310FE2F1213F05E020347F65775201F1F0211001F100F1570666675722300FFF0F000DDF367574F77767763DFEC0E0140010677566557765654F11D10222D4F2477577445065762EF0E02F02F01367666736756776542012FF1E30066547767766E775611FF0E011F0336675567F57746703103ED0EEE036674556F6577647764ED001F21D3677677753676746730110F011F017677557251775777F11010FE0E0056565577464574770101EE21000E2664556376474552EF002E0F3402135567774756465FF1F0EF00F2F102177767F65671CFE0D0EF22FF221F10E7676374101F011F0F231F012C0F103134012F2F0EF101E200EE0040F231FF03FED0232F01F12FEB000DE2001F21C00FF001F0CE0FF1FF103002F120D0112320121000F22E2E02D130F1F3F10E0E0EE020F2231F2F21410FE310F304F1F03E1D111FF20EE42E1FF33DD003D0C012FD11FEF0E0224F32EF3E", "test_6_noisy_triangle": "123222E001EE4FE02312E031C102DEF2F0F010FE0FFF0E41EE0113DF241021230EE10224001DF1230F0F0EF0C2110E1F0D430EEE2F0FF1F22F12C11FF1002EFE240FEFF11DFF2FFFE3E213D21E242E113E0202012E0DE0FFF1F20DFD011210FE020F10F1211112F0702F000E000001201EE2030F410351D0C02F10310122E0D0C0112E157511E21DD1112F1F14120F00014F766F0D00F111F2E0203F1001F1D5777EDE1F3E10F0001ECD2E00F075476F101FEEF11E021F3223FE270D6F67FF10F00FEFFD1FEE0CF0446765101F1F0FF2F11122FE011056667777E1FFF01F2E21DFF10FF37767677775FFF112F0EFF0F0110356675477752F2E0F210003EF1F375677677776311301F10010200EE737167766770EE011100D1FF2E27675C7F6771FF2111E3011D1F305673567E575516500E0DFE12E0E7515653E357707462F0DEF110213223F233444403405D133EE011E2B012F3E11E21E320EDF1D0E00EF01F3F2F0EE02FF11FF1012002002E21001FD2D1DF0F1111F0E2132F0210EE0E000F021F1F01120002D" } };
+
+    function decodeHexNibbles(hexStr) {
+      const out = new Array(hexStr.length);
+      for (let i = 0; i < hexStr.length; i++) out[i] = parseInt(hexStr[i], 16) & 0xF;
+      return out;
+    }
+
+    function toSigned4(u4) {
+      const v = u4 & 0xF;
+      return (v & 0x8) ? (v - 16) : v;
+    }
+
+    function toUnsigned4(s4) {
+      const c = Math.max(-8, Math.min(7, Math.round(s4)));
+      return c < 0 ? c + 16 : c;
+    }
+
+    function sat24(v) {
+      return v > 8388607 ? 8388607 : (v < -8388608 ? -8388608 : v);
+    }
+
+    const WEIGHTS = decodeHexNibbles(HW_BUNDLE.weights);
+    const BIASES = HW_BUNDLE.biases.slice();
+    const NAMES = ['Square', 'Triangle', 'Circle'];
+    const BITS = ["2'b00", "2'b01", "2'b10"];
+
+    function runHardwareInference(actsU4) {
+      const scores = [0, 0, 0];
+      let maxScore = -8388608;
+      let pred = 0;
+
+      for (let n = 0; n < 3; n++) {
+        let acc = 0;
+        const base = n * 784;
+        for (let i = 0; i < 784; i++) {
+          const prod = toSigned4(WEIGHTS[base + i]) * toSigned4(actsU4[i]);
+          acc = sat24(acc + prod);
+        }
+        const biased = sat24(acc + (BIASES[n] || 0));
+        const relu = biased < 0 ? 0 : biased;
+        scores[n] = relu;
+        if (n === 0 || relu > maxScore) {
+          maxScore = relu;
+          pred = n;
+        }
+      }
+      return { scores, pred };
+    }
+
+    const pad = document.getElementById('pad');
+    const ctx = pad.getContext('2d');
+    const hr = new Float32Array(224 * 224);
+    const actsU4 = new Array(784).fill(0);
+    let drawing = false;
+    let prev = null;
+    let flowTimer = null;
+    let scanPx = -1;
+    let activeOwner = null;
+
+    function setActsFromU4(arr) {
+      for (let r = 0; r < 28; r++) {
+        for (let c = 0; c < 28; c++) {
+          const u = arr[r * 28 + c] & 0xF;
+          actsU4[r * 28 + c] = u;
+          const v = Math.max(0, toSigned4(u) / 7.0);
+          for (let sr = 0; sr < 8; sr++) {
+            for (let sc = 0; sc < 8; sc++) {
+              hr[(r * 8 + sr) * 224 + (c * 8 + sc)] = v;
+            }
+          }
+        }
+      }
+    }
+
+    function quantizeHr() {
+      for (let r = 0; r < 28; r++) {
+        for (let c = 0; c < 28; c++) {
+          let sum = 0;
+          for (let sr = 0; sr < 8; sr++) {
+            const base = (r * 8 + sr) * 224 + c * 8;
+            for (let sc = 0; sc < 8; sc++) sum += hr[base + sc];
+          }
+          actsU4[r * 28 + c] = toUnsigned4(Math.round((sum / 64.0) * 7.0));
+        }
+      }
+    }
+
+    function renderPad() {
+      const isLight = document.documentElement.classList.contains('light');
+      ctx.fillStyle = isLight ? '#ffffff' : '#070708';
+      ctx.fillRect(0, 0, 224, 224);
+
+      ctx.fillStyle = isLight ? '#0f172a' : '#f4f4f5';
+      for (let r = 0; r < 28; r++) {
+        for (let c = 0; c < 28; c++) {
+          const s4 = toSigned4(actsU4[r * 28 + c]);
+          if (s4 > 0) {
+            ctx.fillRect(c * 8, r * 8, 8, 8);
+          }
+        }
+      }
+
+      ctx.strokeStyle = isLight ? 'rgba(0, 0, 0, 0.055)' : 'rgba(255, 255, 255, 0.035)';
+      ctx.lineWidth = 0.5;
+      for (let i = 1; i < 28; i++) {
+        ctx.beginPath(); ctx.moveTo(i * 8, 0); ctx.lineTo(i * 8, 224); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i * 8); ctx.lineTo(224, i * 8); ctx.stroke();
+      }
+
+      if (scanPx >= 0 && scanPx < 784) {
+        ctx.fillStyle = 'rgba(43, 138, 255, 0.08)';
+        const fullRows = (scanPx / 28) | 0;
+        const curCol = scanPx % 28;
+        if (fullRows > 0) ctx.fillRect(0, 0, 224, fullRows * 8);
+        if (curCol > 0) ctx.fillRect(0, fullRows * 8, curCol * 8, 8);
+
+        const trailLen = 8;
+        for (let k = trailLen; k >= 1; k--) {
+          const idx = scanPx - k;
+          if (idx < 0) continue;
+          const tr = (idx / 28) | 0;
+          const tc = idx % 28;
+          const alpha = ((1 - k / (trailLen + 1)) * 0.42).toFixed(2);
+          ctx.fillStyle = `rgba(43, 138, 255, ${alpha})`;
+          ctx.fillRect(tc * 8, tr * 8, 8, 8);
+        }
+
+        ctx.fillStyle = 'rgba(88, 166, 255, 0.78)';
+        ctx.fillRect(curCol * 8, fullRows * 8, 8, 8);
+        ctx.strokeStyle = '#58a6ff';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(curCol * 8 + 0.5, fullRows * 8 + 0.5, 7, 7);
+      }
+    }
+
+    function clearOutputs() {
+      document.getElementById('out-name').textContent = '—';
+      document.getElementById('out-bits').textContent = 'Idle';
+      document.getElementById('die-cls-txt').textContent = 'OUT: --';
+      for (let n = 0; n < 3; n++) {
+        document.getElementById('val-' + n).textContent = '0';
+        document.getElementById('bar-' + n).style.width = '0%';
+        document.getElementById('row-' + n).classList.remove('win');
+      }
+    }
+
+    function resetToIdle() {
+      if (flowTimer) cancelAnimationFrame(flowTimer);
+      scanPx = -1;
+      document.getElementById('in-addr-lbl').textContent = '28×28';
+      clearDieHighlights();
+      document.getElementById('fsm-status').textContent = 'S_IDLE';
+      document.getElementById('die-state-txt').textContent = 'Q0: IDLE';
+      clearOutputs();
+    }
+
+    function updateOutputs() {
+      const hasInk = actsU4.some(u => u !== 0);
+      if (!hasInk) {
+        clearOutputs();
+        return;
+      }
+
+      const { scores, pred } = runHardwareInference(actsU4);
+      document.getElementById('out-name').textContent = NAMES[pred];
+      document.getElementById('out-bits').textContent = BITS[pred];
+      document.getElementById('die-cls-txt').textContent = 'OUT: ' + pred.toString(2).padStart(2, '0');
+
+      const maxVal = Math.max(1100, ...scores);
+      for (let n = 0; n < 3; n++) {
+        const sc = scores[n];
+        document.getElementById('val-' + n).textContent = sc.toLocaleString();
+        document.getElementById('bar-' + n).style.width = ((sc / maxVal) * 100).toFixed(1) + '%';
+        document.getElementById('row-' + n).classList.toggle('win', n === pred);
+      }
+    }
+
+    // Team Member Highlight Filter
+    const chipSvg = document.getElementById('chip-svg');
+
+    function setOwnerHighlight(member) {
+      activeOwner = member;
+      document.querySelectorAll('#team-pills .pill').forEach(b => {
+        b.classList.toggle('active', b.dataset.member === member);
+      });
+
+      if (!member) {
+        chipSvg.classList.remove('owner-mode');
+        document.querySelectorAll('.own-item').forEach(el => el.classList.remove('owner-hit'));
+      } else {
+        clearDieHighlights();
+        chipSvg.classList.add('owner-mode');
+        document.querySelectorAll('.own-item').forEach(el => {
+          el.classList.toggle('owner-hit', el.dataset.owner === member);
+        });
+      }
+    }
+
+    const btnTeamInfo = document.getElementById('btn-team-info');
+    const teamPills = document.getElementById('team-pills');
+
+    btnTeamInfo.addEventListener('click', () => {
+      const willHide = !teamPills.classList.contains('hidden');
+      teamPills.classList.toggle('hidden', willHide);
+      btnTeamInfo.classList.toggle('active', !willHide);
+      if (willHide && activeOwner) {
+        setOwnerHighlight(null);
+      }
+    });
+
+    document.querySelectorAll('#team-pills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = btn.dataset.member;
+        if (flowTimer) {
+          cancelAnimationFrame(flowTimer);
+          scanPx = -1;
+          document.getElementById('in-addr-lbl').textContent = '28×28';
+          renderPad();
+        }
+        setOwnerHighlight(activeOwner === m ? null : m);
+      });
+    });
+
+    function clearDieHighlights() {
+      document.querySelectorAll('.die-block, .wire, .pin-tick').forEach(el => el.classList.remove('lit'));
+    }
+
+    function playSignalFlow() {
+      if (!actsU4.some(u => u !== 0)) return;
+      if (activeOwner) setOwnerHighlight(null);
+      if (flowTimer) cancelAnimationFrame(flowTimer);
+      const startTs = performance.now();
+      const duration = 3600;
+      const inLbl = document.getElementById('in-addr-lbl');
+      const $ = (id) => document.getElementById(id);
+      const lit = (...ids) => ids.forEach(id => $(id).classList.add('lit'));
+
+      const PER_NEURON = 0.30;
+      const SCAN_PART = 0.86;
+
+      function frame(now) {
+        const t = Math.min(1, (now - startTs) / duration);
+        clearDieHighlights();
+
+        if (t < 3 * PER_NEURON) {
+          const n = Math.min(2, Math.floor(t / PER_NEURON));
+          const u = (t - n * PER_NEURON) / PER_NEURON;
+          if (u < SCAN_PART) {
+            scanPx = Math.min(783, Math.floor((u / SCAN_PART) * 784));
+            inLbl.textContent = `N${n} · px ${String(scanPx).padStart(3, '0')}/783`;
+            lit('p-start', 'w-start', 'w-in', 'p-in0', 'p-clk', 'w-clk', 'blk-fsm', 'blk-agu', 'blk-wrom', 'blk-asram', 'blk-mac',
+              'w-fsm-agu', 'w-agu-mem', 'w-mem-en', 'w-fsm-mac', 'w-mem-mac');
+            $('fsm-status').textContent = `S_FETCH \u2194 S_MAC \u00b7 neuron ${n}`;
+            $('die-state-txt').textContent = (scanPx % 2 === 0) ? 'Q1: FETCH' : 'Q2: MAC';
+          } else {
+            scanPx = -1;
+            inLbl.textContent = `N${n} · px 783/783`;
+            lit('p-start', 'w-start', 'blk-fsm', 'blk-mac', 'blk-bias', 'blk-relu', 'blk-argmax',
+              'w-nc-bias', 'w-mac-add', 'w-bias-add', 'w-add-relu', 'w-relu-en', 'w-relu-arg', 'w-valid', 'p-valid');
+            $('fsm-status').textContent = `S_RELU \u2192 S_OUTPUT \u00b7 neuron ${n}`;
+            $('die-state-txt').textContent = 'Q3/Q4: RELU \u2192 OUT';
+          }
+        } else {
+          scanPx = -1;
+          inLbl.textContent = '28\u00d728';
+          lit('p-start', 'w-start', 'blk-argmax', 'w-done', 'w-out', 'p-done', 'p-cls', 'p-res');
+          $('fsm-status').textContent = 'S_DONE';
+          $('die-state-txt').textContent = 'Q5: DONE';
+        }
+
+        renderPad();
+        if (t < 1) {
+          flowTimer = requestAnimationFrame(frame);
+        } else {
+          scanPx = -1;
+          inLbl.textContent = '28\u00d728';
+          renderPad();
+          updateOutputs();
+        }
+      }
+
+      flowTimer = requestAnimationFrame(frame);
+    }
+
+    function getPt(e) {
+      const r = pad.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / r.width) * 224,
+        y: ((e.clientY - r.top) / r.height) * 224
+      };
+    }
+
+    function stroke(p0, p1) {
+      const radius = 5;
+      const r2 = radius * radius;
+      const steps = Math.max(1, Math.ceil(Math.hypot(p1.x - p0.x, p1.y - p0.y) / 1.2));
+      for (let s = 0; s <= steps; s++) {
+        const cx = p0.x + (p1.x - p0.x) * (s / steps);
+        const cy = p0.y + (p1.y - p0.y) * (s / steps);
+        for (let y = Math.max(0, Math.floor(cy - radius)); y <= Math.min(223, Math.ceil(cy + radius)); y++) {
+          for (let x = Math.max(0, Math.floor(cx - radius)); x <= Math.min(223, Math.ceil(cx + radius)); x++) {
+            if ((x - cx) * (x - cx) + (y - cy) * (y - cy) <= r2) hr[y * 224 + x] = 1.0;
+          }
+        }
+      }
+      quantizeHr();
+      renderPad();
+    }
+
+    function fillClosedInterior() {
+      const N = 224, R = 8, R2 = R * R;
+      const dil = new Uint8Array(N * N);
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          if (hr[y * N + x] >= 0.5) {
+            for (let dy = -R; dy <= R; dy++) {
+              const ny = y + dy;
+              if (ny < 0 || ny >= N) continue;
+              for (let dx = -R; dx <= R; dx++) {
+                const nx = x + dx;
+                if (nx < 0 || nx >= N) continue;
+                if (dx * dx + dy * dy <= R2) dil[ny * N + nx] = 1;
+              }
+            }
+          }
+        }
+      }
+
+      const ext = new Uint8Array(N * N);
+      const q = new Int32Array(N * N);
+      let head = 0, tail = 0;
+      for (let i = 0; i < N; i++) {
+        for (const idx of [i, (N - 1) * N + i, i * N, i * N + (N - 1)]) {
+          if (!ext[idx] && !dil[idx]) { ext[idx] = 1; q[tail++] = idx; }
+        }
+      }
+      while (head < tail) {
+        const u = q[head++];
+        const ux = u % N, uy = (u / N) | 0;
+        if (ux > 0 && !ext[u - 1] && !dil[u - 1]) { ext[u - 1] = 1; q[tail++] = u - 1; }
+        if (ux < N - 1 && !ext[u + 1] && !dil[u + 1]) { ext[u + 1] = 1; q[tail++] = u + 1; }
+        if (uy > 0 && !ext[u - N] && !dil[u - N]) { ext[u - N] = 1; q[tail++] = u - N; }
+        if (uy < N - 1 && !ext[u + N] && !dil[u + N]) { ext[u + N] = 1; q[tail++] = u + N; }
+      }
+
+      for (let y = 0; y < N; y++) {
+        for (let x = 0; x < N; x++) {
+          if (ext[y * N + x]) continue;
+          let nearExt = false;
+          for (let dy = -R; dy <= R && !nearExt; dy++) {
+            const ny = y + dy;
+            if (ny < 0 || ny >= N) { nearExt = true; break; }
+            for (let dx = -R; dx <= R; dx++) {
+              const nx = x + dx;
+              if (nx < 0 || nx >= N) { nearExt = true; break; }
+              if (dx * dx + dy * dy <= R2 && ext[ny * N + nx]) { nearExt = true; break; }
+            }
+          }
+          if (!nearExt) hr[y * N + x] = 1.0;
+        }
+      }
+
+      quantizeHr();
+      resetToIdle();
+      renderPad();
+    }
+
+    pad.addEventListener('pointerdown', (e) => {
+      const activePreset = document.querySelector('#preset-pills .pill.active');
+      if (activePreset) {
+        document.querySelectorAll('#preset-pills .pill').forEach(b => b.classList.remove('active'));
+        hr.fill(0);
+        actsU4.fill(0);
+      }
+      resetToIdle();
+      drawing = true;
+      pad.setPointerCapture(e.pointerId);
+      prev = getPt(e);
+      stroke(prev, prev);
+    });
+
+    pad.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const pt = getPt(e);
+      stroke(prev, pt);
+      prev = pt;
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (drawing) {
+        drawing = false;
+        prev = null;
+      }
+    });
+
+    document.querySelectorAll('#preset-pills .pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#preset-pills .pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const hex = HW_BUNDLE.presets[btn.dataset.preset];
+        if (!hex) return;
+        setActsFromU4(decodeHexNibbles(hex));
+        resetToIdle();
+        renderPad();
+      });
+    });
+
+    document.getElementById('btn-animate').addEventListener('click', playSignalFlow);
+    document.getElementById('btn-fill').addEventListener('click', fillClosedInterior);
+
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      document.querySelectorAll('#preset-pills .pill').forEach(b => b.classList.remove('active'));
+      hr.fill(0);
+      actsU4.fill(0);
+      resetToIdle();
+      renderPad();
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'chip-theme') {
+        document.documentElement.classList.toggle('light', !!e.data.light);
+        renderPad();
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (window.parent !== window && ['ArrowRight', 'ArrowLeft', ' ', 'PageDown', 'PageUp', 'Home', 'End'].includes(e.key)) {
+        e.preventDefault();
+        e.stopPropagation();
+        window.parent.postMessage({ type: 'slide-nav', key: e.key }, '*');
+      }
+    }, true);
+
+    setActsFromU4(decodeHexNibbles(HW_BUNDLE.presets['test_1_clean_square']));
+    resetToIdle();
+    renderPad();
+  </script>
+</body>
+
+</html>
