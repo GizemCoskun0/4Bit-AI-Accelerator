@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4-Bit Quantized Shape Classification Hardware Accelerator</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --grid-line: rgba(255, 255, 255, 0.042);
+      --line: rgba(255, 255, 255, 0.10);
+      --line-soft: rgba(255, 255, 255, 0.06);
+      --line-strong: rgba(255, 255, 255, 0.22);
+      --text: #f4f4f5;
+      --text-sec: #a1a1aa;
+      --muted: #71717a;
+      --blue: #2b8aff;
+      --blue-soft: rgba(43, 138, 255, 0.14);
+      --blue-text: #58a6ff;
+      --green: #22c55e;
+      --green-soft: rgba(34, 197, 94, 0.13);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.13);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.13);
+      --pkg-bg: #0d0d10;
+      --die-bg: #09090b;
+      --blk-bg: rgba(255, 255, 255, 0.02);
+      --plane-lbl: #52525b;
+      --wire-idle: rgba(255, 255, 255, 0.16);
+      --wire: rgba(255, 255, 255, 0.24);
+      --code-bg: rgba(255, 255, 255, 0.02);
+    }
+
+    html.light {
+      --bg: #fafafa;
+      --grid-line: rgba(0, 0, 0, 0.048);
+      --line: rgba(0, 0, 0, 0.10);
+      --line-soft: rgba(0, 0, 0, 0.055);
+      --line-strong: rgba(0, 0, 0, 0.22);
+      --text: #09090b;
+      --text-sec: #52525b;
+      --muted: #71717a;
+      --blue: #0066ff;
+      --blue-soft: rgba(0, 102, 255, 0.09);
+      --blue-text: #0055d4;
+      --green: #16a34a;
+      --green-soft: rgba(22, 163, 74, 0.10);
+      --amber: #d97706;
+      --amber-soft: rgba(217, 119, 6, 0.10);
+      --red: #dc2626;
+      --red-soft: rgba(220, 38, 38, 0.10);
+      --pkg-bg: #f4f4f5;
+      --die-bg: #ffffff;
+      --blk-bg: #fafafa;
+      --plane-lbl: #a1a1aa;
+      --wire-idle: rgba(0, 0, 0, 0.18);
+      --wire: rgba(0, 0, 0, 0.24);
+      --code-bg: #f8fafc;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      text-decoration: none;
+    }
+
+    html,
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 50%, transparent 25%, var(--bg) 94%),
+        linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+      background-size: 100% 100%, 96px 96px, 96px 96px;
+      background-position: center center;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Full-Screen Slide */
+    .slide {
+      position: fixed;
+      inset: 0;
+      padding: 48px 76px 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s ease;
+    }
+
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .s-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: flex-start;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue-text);
+      margin-bottom: 6px;
+    }
+
+    .s-title {
+      font-size: 30px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    .s-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 20px;
+      padding: 14px 0;
+    }
+
+    .s-foot {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Grids & Cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .grid-2-wide {
+      display: grid;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 26px;
+      align-items: center;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--blk-bg);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .card-text {
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-sec);
+    }
+
+    .big-num {
+      font-size: 40px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .formula-bar {
+      border: 1px solid var(--line);
+      background: var(--code-bg);
+      border-radius: 12px;
+      padding: 15px 22px;
+      font-size: 15px;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .bullet-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-sec);
+    }
+
+    .bullet-list div {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .bullet-list div::before {
+      content: "•";
+      color: var(--blue-text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .photo-placeholder {
+      width: 100%;
+      max-width: 780px;
+      height: 52vh;
+      margin: 0 auto;
+      border: 1px dashed var(--line-strong);
+      border-radius: 16px;
+      background: var(--blk-bg);
+    }
+
+    .member-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      width: 100%;
+      max-width: 310px;
+    }
+
+    .member-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 7px 14px;
+      font-size: 13.5px;
+      color: var(--text);
+      background: var(--blk-bg);
+    }
+
+    .member-id {
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    /* Outline Grid */
+    .outline-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      padding: 6px 0;
+      font-size: 13.5px;
+      color: var(--text-sec);
+    }
+
+    .outline-num {
+      color: var(--blue-text);
+      font-size: 12px;
+      min-width: 24px;
+    }
+
+    /* Tables (without harsh underlines) */
+    table.min-tbl {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 4px;
+      font-size: 13px;
+    }
+
+    table.min-tbl th {
+      text-align: left;
+      font-weight: 500;
+      color: var(--muted);
+      padding: 6px 11px;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    table.min-tbl td {
+      padding: 7px 11px;
+      color: var(--text-sec);
+      background: rgba(255, 255, 255, 0.015);
+    }
+
+    html.light table.min-tbl td {
+      background: rgba(0, 0, 0, 0.022);
+    }
+
+    table.min-tbl tr td:first-child {
+      border-top-left-radius: 7px;
+      border-bottom-left-radius: 7px;
+    }
+
+    table.min-tbl tr td:last-child {
+      border-top-right-radius: 7px;
+      border-bottom-right-radius: 7px;
+    }
+
+    table.compact {
+      border-spacing: 0 3px;
+    }
+
+    table.compact td,
+    table.compact th {
+      padding: 5.5px 10px;
+      font-size: 12.5px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      border: 1px solid var(--line);
+      color: var(--text);
+    }
+
+    .tag.blue {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+      color: var(--blue-text);
+    }
+
+    .tag.green {
+      border-color: var(--green);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .tag.amber {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .tag.red {
+      border-color: var(--red);
+      background: var(--red-soft);
+      color: var(--red);
+    }
+
+    /* Code */
+    pre.rtl {
+      background: var(--code-bg);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 17px;
+      font-size: 12px;
+      line-height: 1.56;
+      color: var(--text-sec);
+      overflow: hidden;
+    }
+
+    .kw { color: var(--blue-text); font-weight: 500; }
+    .st { color: var(--text); font-weight: 500; }
+    .cm { color: var(--muted); }
+    .hl { color: var(--green); font-weight: 500; }
+    .wa { color: var(--amber); font-weight: 500; }
+
+    /* Diagrams */
+    .svg-frame {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--die-bg);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      max-height: 54vh;
+      display: block;
+    }
+
+    /* Exact Demo Die Diagram Classes */
+    .die-stage-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .die-stage-wrap svg {
+      width: 100%;
+      max-width: 820px;
+      max-height: 62vh;
+      height: auto;
+      display: block;
+    }
+
+    .die-block rect.blk-bg,
+    .die-block circle.blk-bg {
+      fill: var(--blk-bg);
+      stroke: var(--line-strong);
+      stroke-width: 1.1;
+      transition: fill 0.18s ease, stroke 0.18s ease, filter 0.18s ease;
+    }
+
+    .die-block:hover rect.blk-bg,
+    .die-block:hover circle.blk-bg {
+      fill: var(--blue-soft);
+      stroke: var(--blue);
+      filter: drop-shadow(0 0 8px rgba(43, 138, 255, 0.24));
+    }
+
+    .pkg-ring {
+      fill: var(--pkg-bg);
+      stroke: var(--line-strong);
+      stroke-width: 1.2;
+    }
+
+    .demo-wire {
+      stroke: var(--wire-idle);
+      stroke-width: 1.15;
+      fill: none;
+    }
+
+    .pin-tick {
+      fill: var(--wire-idle);
+    }
+
+    /* Heatmaps */
+    .hm-card {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: var(--die-bg);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hm-card canvas {
+      width: 132px;
+      height: 132px;
+      image-rendering: pixelated;
+      border-radius: 6px;
+      border: 1px solid var(--line-soft);
+    }
+
+    .hm-card.sm canvas {
+      width: 92px;
+      height: 92px;
+    }
+
+    /* Waveforms */
+    .wave-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wave-panel {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #000;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .wave-panel img {
+      width: 100%;
+      max-height: 23vh;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Embedded Demo Frame */
+    .demo-embed {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      overflow: hidden;
+      background: var(--die-bg);
+    }
+
+    .demo-embed iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Top-Right Circle Theme Toggle */
+    .theme-circle {
+      position: fixed;
+      top: 32px;
+      right: 42px;
+      z-index: 40;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: var(--blk-bg);
+      color: var(--text-sec);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+    }
+
+    .theme-circle:hover {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+
+    @media (max-height: 780px) {
+      .slide { padding: 28px 48px 22px; }
+      .s-title { font-size: 24px; }
+      .s-body { gap: 14px; padding: 8px 0; }
+      table.compact td, table.compact th { padding: 4px 8px; font-size: 11.5px; }
+      pre.rtl { padding: 11px 13px; font-size: 11px; line-height: 1.45; }
+      .hm-card canvas { width: 104px; height: 104px; }
+      .hm-card.sm canvas { width: 72px; height: 72px; }
+      .wave-panel img { max-height: 20vh; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <button class="theme-circle" id="btn-theme-circle" aria-label="Toggle theme">
+    <svg id="theme-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+    </svg>
+  </button>
+
+  <!-- ================================================================ -->
+  <!-- 01: COVER                                                        -->
+  <!-- ================================================================ -->
+  <section class="slide active">
+    <div class="s-head">
+      <span class="mono" style="font-size:12.5px;color:var(--blue-text)">COMPUTER ARCHITECTURE &middot; GROUP PROJECT</span>
+    </div>
+
+    <div class="s-body" style="gap:28px">
+      <div>
+        <h1 style="font-size:56px;font-weight:500;letter-spacing:-0.035em;line-height:1.1;max-width:960px">
+          4-Bit Quantized Shape Classification<br />
+          <span style="color:var(--blue-text)">Hardware Accelerator</span>
+        </h1>
+      </div>
+
+      <div class="member-stack">
+        <div class="member-row"><span>Gizem Co&#351;kun</span><span class="mono member-id">1031510075</span></div>
+        <div class="member-row"><span>Havva Nur Aslan</span><span class="mono member-id">1031510003</span></div>
+        <div class="member-row"><span>Furkan Zorlu</span><span class="mono member-id">1031510070</span></div>
+        <div class="member-row"><span>Hakan Kocada&#287;</span><span class="mono member-id">1031510122</span></div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">01 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 02: PRESENTATION OUTLINE                                         -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Presentation Outline</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="card" style="padding:26px 34px">
+        <div class="grid-2" style="gap:6px 40px">
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">What the Chip Does</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Inputs, Outputs &amp; Handshake</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Control Plane &amp; Datapath</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">AI Model &amp; 4-Bit Quantization</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">One-Hot Moore Encoding</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Next-State Truth Table</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Moore State Diagram</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Boolean Equations</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Gate-Level Schematic</span></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Verilog-2005 Implementation</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Memory Map &amp; AGU</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Signed MAC Unit</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">ReLU &amp; Argmax Units</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Cycle Timing &amp; FPGA Synthesis</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Verification &amp; Golden Scores</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Simulation Waveforms</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Demo</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Conclusion</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">02 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 03: WHAT THE CHIP DOES                                           -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">What the Chip Does</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="formula-bar mono">
+        score<sub>n</sub> = ReLU(&nbsp;&Sigma;<sub>i=0..783</sub> w<sub>n</sub>[i] &middot; x[i] + b<sub>n</sub>&nbsp;) &nbsp;&nbsp;&nbsp;&rarr;&nbsp;&nbsp;&nbsp; predicted_class = argmax<sub>n&isin;{0,1,2}</sub>( score<sub>n</sub> )
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="align-items:center;justify-content:center;padding:28px 20px">
+          <div class="mono" style="font-size:11.5px;color:var(--muted)">CYCLES</div>
+          <div class="big-num mono">4,711</div>
+        </div>
+        <div class="card" style="align-items:center;justify-content:center;padding:28px 20px">
+          <div class="mono" style="font-size:11.5px;color:var(--muted)">LATENCY (50 MHz)</div>
+          <div class="big-num mono" style="color:var(--blue-text)">94.22 &mu;s</div>
+        </div>
+        <div class="card" style="align-items:center;justify-content:center;padding:28px 20px">
+          <div class="mono" style="font-size:11.5px;color:var(--muted)">ACCURACY</div>
+          <div class="big-num mono" style="color:var(--green)">99.56%</div>
+        </div>
+        <div class="card" style="align-items:center;justify-content:center;padding:28px 20px">
+          <div class="mono" style="font-size:11.5px;color:var(--muted)">PRECISION</div>
+          <div class="big-num mono">4-Bit</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">03 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 04: INPUTS, OUTPUTS & HANDSHAKE                                  -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Inputs, Outputs &amp; Handshake</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div class="card" style="padding:16px 18px">
+          <table class="min-tbl compact">
+            <thead>
+              <tr><th>Signal</th><th>Dir</th><th>Width</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono" style="color:var(--text)">clk</td><td>in</td><td class="mono">1b</td><td>50 MHz rising-edge system clock</td></tr>
+              <tr><td class="mono" style="color:var(--red)">rst_n</td><td>in</td><td class="mono">1b</td><td>Async active-low reset &rarr; <span class="mono">S_IDLE</span></td></tr>
+              <tr><td class="mono" style="color:var(--amber)">start</td><td>in</td><td class="mono">1b</td><td>Starts inference from <span class="mono">S_IDLE</span></td></tr>
+              <tr><td class="mono" style="color:var(--green)">done</td><td>out</td><td class="mono">1b</td><td>High in <span class="mono">S_DONE</span> (class valid)</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">output_valid</td><td>out</td><td class="mono">1b</td><td>1-cycle pulse per neuron score (3&times;)</td></tr>
+              <tr><td class="mono" style="color:var(--text)">final_result</td><td>out</td><td class="mono">24b s</td><td>ReLU score of current neuron</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">predicted_class</td><td>out</td><td class="mono">2b</td><td><span class="mono">00</span> Sq &middot; <span class="mono">01</span> Tri &middot; <span class="mono">10</span> Cir</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="svg-frame">
+          <svg viewBox="0 0 560 320" xmlns="http://www.w3.org/2000/svg">
+            <rect x="175" y="18" width="210" height="162" rx="10" fill="var(--pkg-bg)" stroke="var(--line-strong)" stroke-width="1.4"/>
+            <text x="280" y="52" text-anchor="middle" fill="var(--text)" font-size="13" font-weight="500" class="mono">top_accelerator</text>
+            <text x="280" y="84" text-anchor="middle" fill="var(--text-sec)" font-size="10" class="mono">DATA_WIDTH = 4b signed</text>
+            <text x="280" y="104" text-anchor="middle" fill="var(--text-sec)" font-size="10" class="mono">ACC_WIDTH = 24b signed</text>
+            <text x="280" y="126" text-anchor="middle" fill="var(--muted)" font-size="9.5" class="mono">00 Sq | 01 Tri | 10 Cir</text>
+            <rect x="206" y="142" width="148" height="24" rx="5" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1"/>
+            <text x="280" y="158" text-anchor="middle" fill="var(--blue-text)" font-size="9.5" class="mono">4,711 cycles / image</text>
+
+            <line x1="92" y1="52" x2="175" y2="52" stroke="var(--wire)" stroke-width="1.5"/>
+            <text x="84" y="56" text-anchor="end" fill="var(--text)" font-size="11" class="mono">clk</text>
+            <line x1="92" y1="98" x2="175" y2="98" stroke="var(--red)" stroke-width="1.5"/>
+            <text x="84" y="102" text-anchor="end" fill="var(--red)" font-size="11" class="mono">rst_n</text>
+            <line x1="92" y1="144" x2="175" y2="144" stroke="var(--amber)" stroke-width="1.5"/>
+            <text x="84" y="148" text-anchor="end" fill="var(--amber)" font-size="11" class="mono">start</text>
+
+            <line x1="385" y1="42" x2="438" y2="42" stroke="var(--green)" stroke-width="1.5"/>
+            <text x="444" y="46" fill="var(--green)" font-size="10.5" class="mono">done</text>
+            <line x1="385" y1="78" x2="438" y2="78" stroke="var(--blue)" stroke-width="1.5"/>
+            <text x="444" y="82" fill="var(--blue-text)" font-size="10.5" class="mono">output_valid</text>
+            <line x1="385" y1="114" x2="438" y2="114" stroke="var(--wire)" stroke-width="2.2"/>
+            <text x="444" y="118" fill="var(--text-sec)" font-size="10.5" class="mono">final_result[23:0]</text>
+            <line x1="385" y1="150" x2="438" y2="150" stroke="var(--blue)" stroke-width="2.2"/>
+            <text x="444" y="154" fill="var(--blue-text)" font-size="10.5" class="mono">predicted_class[1:0]</text>
+
+            <rect x="16" y="198" width="528" height="110" rx="8" fill="var(--blk-bg)" stroke="var(--line)" stroke-width="1"/>
+            <text x="102" y="226" text-anchor="end" fill="var(--amber)" font-size="10" class="mono">start</text>
+            <polyline points="114,229 156,229 156,215 462,215 462,229 522,229" fill="none" stroke="var(--amber)" stroke-width="1.7"/>
+
+            <text x="102" y="258" text-anchor="end" fill="var(--blue-text)" font-size="10" class="mono">output_valid</text>
+            <polyline points="114,261 232,261 232,246 244,246 244,261 312,261 312,246 324,246 324,261 392,261 392,246 404,246 404,261 522,261" fill="none" stroke="var(--blue)" stroke-width="1.7"/>
+            <text x="238" y="242" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">N0</text>
+            <text x="318" y="242" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">N1</text>
+            <text x="398" y="242" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">N2</text>
+
+            <text x="102" y="290" text-anchor="end" fill="var(--green)" font-size="10" class="mono">done</text>
+            <polyline points="114,293 404,293 404,278 474,278 474,293 522,293" fill="none" stroke="var(--green)" stroke-width="1.7"/>
+            <text x="439" y="272" text-anchor="middle" fill="var(--green)" font-size="8.8" class="mono">class valid</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">04 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 05: SYSTEM ARCHITECTURE                                          -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Control Plane &amp; Datapath</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="die-stage-wrap">
+        <svg viewBox="0 0 688 432" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="sramGrid" width="7" height="7" patternUnits="userSpaceOnUse">
+              <path d="M 7 0 L 0 0 0 7" fill="none" stroke="var(--line-soft)" stroke-width="0.6" />
+            </pattern>
+          </defs>
+
+          <!-- Outer Chip Boundary -->
+          <rect class="pkg-ring" x="56" y="16" width="576" height="400" rx="12" />
+          <text x="74" y="35" fill="var(--muted)" font-size="9" class="mono">top_accelerator.v</text>
+
+          <!-- Connected I/O Pins -->
+          <g>
+            <rect class="pin-tick" x="48" y="76" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="48" y="106" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="48" y="136" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="48" y="316" width="8" height="9" rx="1" />
+
+            <rect class="pin-tick" x="632" y="66" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="632" y="78" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="632" y="257.5" width="8" height="9" rx="1" />
+            <rect class="pin-tick" x="632" y="354" width="8" height="9" rx="1" />
+          </g>
+
+          <!-- Inner Silicon Die Area -->
+          <rect x="72" y="44" width="550" height="358" rx="5" fill="var(--die-bg)" stroke="var(--line)" stroke-width="1" />
+
+          <!-- CONTROL PLANE Dashed Sub-Region -->
+          <rect x="84" y="52" width="528" height="120" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+          <text x="92" y="63" fill="var(--plane-lbl)" font-size="7.5" class="mono">CONTROL PLANE</text>
+
+          <!-- DATAPATH & MEMORY PLANE Dashed Sub-Region -->
+          <rect x="84" y="182" width="528" height="208" rx="4" fill="none" stroke="var(--line)" stroke-dasharray="4 3" />
+          <text x="92" y="193" fill="var(--plane-lbl)" font-size="7.5" class="mono">DATAPATH &amp; MEMORY PLANE</text>
+
+          <!-- External Pin Labels (Left & Right) -->
+          <g fill="var(--muted)" font-size="8" class="mono">
+            <text x="43" y="83" text-anchor="end">clk</text>
+            <text x="43" y="113" text-anchor="end">rst_n</text>
+            <text x="43" y="143" text-anchor="end">start</text>
+            <text x="43" y="324" text-anchor="end">acts.hex</text>
+            <text x="644" y="72">done</text>
+            <text x="644" y="85">valid</text>
+            <text x="644" y="264">class[1:0]</text>
+            <text x="644" y="361">result[23:0]</text>
+          </g>
+
+          <!-- ALL ARCHITECTURAL WIRES -->
+          <path class="demo-wire" d="M 56 320.5 L 98 320.5" />
+          <path class="demo-wire" d="M 610 262 L 632 262" />
+
+          <path class="demo-wire" d="M 56 80.5 L 98 80.5" />
+          <path class="demo-wire" d="M 56 110.5 L 98 110.5" />
+          <path class="demo-wire" d="M 56 140.5 L 98 140.5" />
+
+          <path class="demo-wire" d="M 286 114 L 344 114" />
+          <path class="demo-wire" d="M 344 142 L 286 142" />
+
+          <path class="demo-wire" d="M 500 128 L 514 128 L 514 177 L 91 177 L 91 300 L 98 300 M 91 233 L 98 233" />
+
+          <path class="demo-wire" d="M 146 164 L 146 204 M 146 262 L 146 276" />
+          <path class="demo-wire" d="M 208 164 L 208 194 L 302 194 L 302 204" />
+          <path class="demo-wire" d="M 238 164 L 238 190 L 384 190 L 384 350 L 378 350" />
+          <path class="demo-wire" d="M 264 164 L 264 186 L 466 186 L 466 204" />
+
+          <path class="demo-wire" d="M 286 70.5 L 632 70.5 M 580 70.5 L 580 204" />
+          <path class="demo-wire" d="M 286 82.5 L 632 82.5 M 552 82.5 L 552 204" />
+
+          <path class="demo-wire" d="M 204 236 L 226 236 M 204 296 L 226 296" />
+
+          <path class="demo-wire" d="M 378 262 L 389 262" />
+          <path class="demo-wire" d="M 378 364 L 400 364 L 400 273" />
+          <path class="demo-wire" d="M 411 262 L 422 262" />
+          <path class="demo-wire" d="M 510 262 L 522 262 M 516 262 L 516 358.5 L 632 358.5" />
+
+          <!-- ARCHITECTURAL BLOCKS -->
+          <g class="die-block">
+            <rect class="blk-bg" x="98" y="68" width="188" height="96" rx="4" />
+            <text x="110" y="86" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">control_fsm</text>
+            <line x1="110" y1="94" x2="274" y2="94" stroke="var(--line-soft)" stroke-width="1" />
+            <text x="110" y="110" fill="var(--muted)" font-size="8.5" class="mono">6-State One-Hot Moore</text>
+            <text x="110" y="124" fill="var(--muted)" font-size="8.5" class="mono">Glitch-Free Control Logic</text>
+            <text x="110" y="151" fill="var(--blue-text)" font-size="8.5" class="mono">Q0..Q5</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="344" y="92" width="156" height="72" rx="4" />
+            <text x="356" y="110" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">agu</text>
+            <line x1="356" y1="118" x2="488" y2="118" stroke="var(--line-soft)" stroke-width="1" />
+            <text x="356" y="134" fill="var(--muted)" font-size="8.5" class="mono">act_addr [9:0]</text>
+            <text x="356" y="148" fill="var(--muted)" font-size="8.5" class="mono">weight_addr [11:0]</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="98" y="204" width="106" height="58" rx="4" />
+            <rect x="102" y="222" width="98" height="36" fill="url(#sramGrid)" />
+            <text x="106" y="218" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">weight_mem</text>
+            <text x="106" y="244" fill="var(--muted)" font-size="8" class="mono">ROM &middot; 2352&times;4b</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="98" y="276" width="106" height="58" rx="4" />
+            <rect x="102" y="294" width="98" height="36" fill="url(#sramGrid)" />
+            <text x="106" y="290" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">act_mem</text>
+            <text x="106" y="316" fill="var(--muted)" font-size="8" class="mono">RAM &middot; 784&times;4b</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="226" y="204" width="152" height="112" rx="4" />
+            <text x="238" y="222" fill="var(--text)" font-size="10.5" font-weight="500" class="mono">mac_unit</text>
+            <line x1="238" y1="230" x2="366" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+            <text x="238" y="247" fill="var(--text-sec)" font-size="8.5" class="mono">4b&times;4b Signed Mult</text>
+            <text x="238" y="261" fill="var(--muted)" font-size="8" class="mono">Sign-Ext product [23:0]</text>
+            <line x1="238" y1="271" x2="366" y2="271" stroke="var(--line-soft)" stroke-dasharray="3 2" />
+            <text x="238" y="287" fill="var(--text-sec)" font-size="8.5" class="mono">24-Bit Sat Accum</text>
+            <text x="238" y="302" fill="var(--muted)" font-size="8" class="mono">&plusmn;Overflow Clamp</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="226" y="332" width="152" height="46" rx="4" />
+            <text x="238" y="350" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">bias_mem</text>
+            <text x="238" y="366" fill="var(--muted)" font-size="8" class="mono">3&times;24b Signed ROM</text>
+            <circle class="blk-bg" cx="400" cy="262" r="11" />
+            <text x="400" y="265.5" text-anchor="middle" fill="var(--text)" font-size="11" class="mono">+</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="422" y="204" width="88" height="116" rx="4" />
+            <text x="432" y="222" fill="var(--text)" font-size="10" font-weight="500" class="mono">relu_unit</text>
+            <line x1="432" y1="230" x2="500" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+            <text x="432" y="248" fill="var(--text-sec)" font-size="8" class="mono">24-Bit MUX</text>
+            <text x="432" y="263" fill="var(--muted)" font-size="8" class="mono">Sign Clamp</text>
+            <text x="432" y="298" fill="var(--muted)" font-size="8" class="mono">max(0, z)</text>
+          </g>
+
+          <g class="die-block">
+            <rect class="blk-bg" x="522" y="204" width="88" height="116" rx="4" />
+            <text x="530" y="222" fill="var(--text)" font-size="9.5" font-weight="500" class="mono">argmax_unit</text>
+            <line x1="530" y1="230" x2="602" y2="230" stroke="var(--line-soft)" stroke-width="1" />
+            <text x="530" y="248" fill="var(--text-sec)" font-size="8" class="mono">24b Comp</text>
+            <text x="530" y="263" fill="var(--muted)" font-size="8" class="mono">Zero-Lag Max</text>
+            <text x="530" y="302" fill="var(--blue-text)" font-size="8.5" class="mono">predicted_class</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">05 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 06: AI MODEL & 4-BIT QUANTIZATION                                -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">AI Model &amp; 4-Bit Quantization</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div class="card" style="justify-content:center;gap:14px">
+          <div class="card-title">
+            <span>Learned Weight Maps (<span class="mono">weights.hex</span>)</span>
+            <span class="mono" style="font-size:11px;color:var(--muted)">Blue &lt; 0 &middot; Amber &gt; 0</span>
+          </div>
+          <div class="grid-3">
+            <div class="hm-card">
+              <canvas id="w-can-0" width="28" height="28"></canvas>
+              <span class="mono" style="font-size:11px;color:var(--text-sec)">N0 &middot; Square</span>
+            </div>
+            <div class="hm-card">
+              <canvas id="w-can-1" width="28" height="28"></canvas>
+              <span class="mono" style="font-size:11px;color:var(--text-sec)">N1 &middot; Triangle</span>
+            </div>
+            <div class="hm-card">
+              <canvas id="w-can-2" width="28" height="28"></canvas>
+              <span class="mono" style="font-size:11px;color:var(--text-sec)">N2 &middot; Circle</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="gap:12px;justify-content:center">
+          <div class="card-text"><strong style="color:var(--text)">1 &middot; Input Quantization:</strong> <span class="mono">x_q = clip(round(x &middot; 7), -8, +7)</span></div>
+          <div class="card-text"><strong style="color:var(--text)">2 &middot; Training:</strong> Linear layer + Softmax, 250 epochs on 1,800 synthetic anti-aliased &amp; noisy shapes.</div>
+          <div class="card-text"><strong style="color:var(--text)">3 &middot; Weight Quantization:</strong> <span class="mono">W_q = round(W &middot; 7 / max|W|)</span> &rarr; signed 4-bit two's complement.</div>
+          <div class="card-text"><strong style="color:var(--text)">4 &middot; Bias Scaling:</strong> 24-bit signed integer scale matching the <span class="mono">w_q &middot; x_q</span> sum.</div>
+          <div class="card-text"><strong style="color:var(--text)">5 &middot; Bit-Exact Golden Model:</strong> Pure integer Python math matches RTL scores 100%.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">06 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 07: STATE ENCODING                                               -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">One-Hot Moore Encoding</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div class="card">
+          <table class="min-tbl">
+            <thead>
+              <tr><th>State</th><th>Q5..Q0</th><th>FF</th><th>Active Moore Outputs (= 1)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono" style="color:var(--text)">S_IDLE</td><td class="mono">000001</td><td class="mono">Q0</td><td class="mono">agu_clr, acc_clr</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">S_FETCH</td><td class="mono">000010</td><td class="mono">Q1</td><td class="mono">mem_en</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">S_MAC</td><td class="mono">000100</td><td class="mono">Q2</td><td class="mono">mac_en, agu_inc</td></tr>
+              <tr><td class="mono" style="color:var(--text)">S_RELU</td><td class="mono">001000</td><td class="mono">Q3</td><td class="mono">relu_en</td></tr>
+              <tr><td class="mono" style="color:var(--amber)">S_OUTPUT</td><td class="mono">010000</td><td class="mono">Q4</td><td class="mono">output_valid, acc_clr</td></tr>
+              <tr><td class="mono" style="color:var(--green)">S_DONE</td><td class="mono">100000</td><td class="mono">Q5</td><td class="mono">done</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>Moore Architecture</span><span class="tag blue mono">Glitch-Free</span></div>
+            <div class="bullet-list">
+              <div>Outputs depend only on state</div>
+              <div>No async input glitches</div>
+            </div>
+          </div>
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>One-Hot Efficiency</span><span class="tag green mono">6 D-FFs &middot; 14 Gates</span></div>
+            <div class="bullet-list">
+              <div>1 flip-flop per state</div>
+              <div>Direct wire taps, minimal logic</div>
+            </div>
+          </div>
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>Safety &amp; Memory Latency</span><span class="tag amber mono">58 Unused</span></div>
+            <div class="bullet-list">
+              <div>58 illegal codes &rarr; <span class="mono">S_IDLE</span></div>
+              <div><span class="mono">S_FETCH</span> absorbs 1-cycle RAM read</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">07 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 08: NEXT-STATE TRUTH TABLE                                       -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Next-State Truth Table</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="card" style="padding:12px 18px">
+        <table class="min-tbl compact">
+          <thead>
+            <tr><th>rst_n</th><th>Current State</th><th>Q5..Q0</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D5..D0</th><th>Action</th></tr>
+          </thead>
+          <tbody class="mono">
+            <tr><td><span class="tag red">0</span></td><td>Any State</td><td style="color:var(--muted)">XXXXXX</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Async reset overrides all inputs</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Hold idle until start = 1</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Start inference &rarr; read pixel 0</td></tr>
+            <tr><td>1</td><td>S_FETCH</td><td>000010</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>000100</td><td style="font-family:Inter,sans-serif">Unconditional 1-cycle memory wait</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Inner loop: next pixel (0..782)</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>001000</td><td style="font-family:Inter,sans-serif">Pixel 783 done &rarr; latch ReLU</td></tr>
+            <tr><td>1</td><td>S_RELU</td><td>001000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>010000</td><td style="font-family:Inter,sans-serif">Publish score &amp; clear MAC</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Outer loop: next neuron (0, 1)</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">All 3 neurons finished</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">Hold result while start stays high</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Handshake complete &rarr; return idle</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">08 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 09: MOORE STATE DIAGRAM (CIRCULAR NODES)                         -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Moore State Diagram</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="svg-frame">
+        <svg viewBox="0 0 940 420" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arw" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--line-strong)"/>
+            </marker>
+            <marker id="arw-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--blue)"/>
+            </marker>
+            <marker id="arw-g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--green)"/>
+            </marker>
+            <marker id="arw-r" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--red)"/>
+            </marker>
+          </defs>
+
+          <!-- Async Reset into S_IDLE -->
+          <line x1="28" y1="112" x2="103" y2="112" stroke="var(--red)" stroke-width="1.6" marker-end="url(#arw-r)"/>
+          <text x="64" y="101" text-anchor="middle" fill="var(--red)" font-size="9.5" class="mono">rst_n = 0</text>
+
+          <!-- S_IDLE Circle (170, 112, r=63) -->
+          <circle cx="170" cy="112" r="63" fill="var(--blk-bg)" stroke="var(--line-strong)" stroke-width="1.6"/>
+          <text x="170" y="86" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_IDLE</text>
+          <text x="170" y="102" text-anchor="middle" fill="var(--muted)" font-size="9.5" class="mono">000001</text>
+          <line x1="115" y1="112" x2="225" y2="112" stroke="var(--line)" stroke-width="1"/>
+          <text x="170" y="130" text-anchor="middle" fill="var(--text-sec)" font-size="9" class="mono">agu_clr</text>
+          <text x="170" y="144" text-anchor="middle" fill="var(--text-sec)" font-size="9" class="mono">acc_clr</text>
+          <!-- S_IDLE Self-Loop -->
+          <path d="M 138 58 C 132 14, 208 14, 202 58" fill="none" stroke="var(--line-strong)" stroke-width="1.4" marker-end="url(#arw)"/>
+          <text x="170" y="18" text-anchor="middle" fill="var(--muted)" font-size="9.2" class="mono">start = 0</text>
+
+          <!-- S_FETCH Circle (470, 112, r=63) -->
+          <circle cx="470" cy="112" r="63" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.7"/>
+          <text x="470" y="86" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_FETCH</text>
+          <text x="470" y="102" text-anchor="middle" fill="var(--blue-text)" font-size="9.5" class="mono">000010</text>
+          <line x1="415" y1="112" x2="525" y2="112" stroke="var(--line)" stroke-width="1"/>
+          <text x="470" y="136" text-anchor="middle" fill="var(--blue-text)" font-size="9.5" class="mono">mem_en</text>
+
+          <!-- S_MAC Circle (770, 112, r=63) -->
+          <circle cx="770" cy="112" r="63" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.7"/>
+          <text x="770" y="86" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_MAC</text>
+          <text x="770" y="102" text-anchor="middle" fill="var(--blue-text)" font-size="9.5" class="mono">000100</text>
+          <line x1="715" y1="112" x2="825" y2="112" stroke="var(--line)" stroke-width="1"/>
+          <text x="770" y="130" text-anchor="middle" fill="var(--blue-text)" font-size="9" class="mono">mac_en</text>
+          <text x="770" y="144" text-anchor="middle" fill="var(--blue-text)" font-size="9" class="mono">agu_inc</text>
+
+          <!-- S_DONE Circle (170, 308, r=63) -->
+          <circle cx="170" cy="308" r="63" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.7"/>
+          <text x="170" y="282" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_DONE</text>
+          <text x="170" y="298" text-anchor="middle" fill="var(--green)" font-size="9.5" class="mono">100000</text>
+          <line x1="115" y1="308" x2="225" y2="308" stroke="var(--line)" stroke-width="1"/>
+          <text x="170" y="332" text-anchor="middle" fill="var(--green)" font-size="9.5" class="mono">done</text>
+          <!-- S_DONE Self-Loop -->
+          <path d="M 138 362 C 132 406, 208 406, 202 362" fill="none" stroke="var(--line-strong)" stroke-width="1.4" marker-end="url(#arw)"/>
+          <text x="170" y="410" text-anchor="middle" fill="var(--muted)" font-size="9.2" class="mono">start = 1</text>
+
+          <!-- S_OUTPUT Circle (470, 308, r=63) -->
+          <circle cx="470" cy="308" r="63" fill="var(--blk-bg)" stroke="var(--amber)" stroke-width="1.6"/>
+          <text x="470" y="282" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_OUTPUT</text>
+          <text x="470" y="298" text-anchor="middle" fill="var(--amber)" font-size="9.5" class="mono">010000</text>
+          <line x1="415" y1="308" x2="525" y2="308" stroke="var(--line)" stroke-width="1"/>
+          <text x="470" y="326" text-anchor="middle" fill="var(--amber)" font-size="9" class="mono">output_valid</text>
+          <text x="470" y="340" text-anchor="middle" fill="var(--amber)" font-size="9" class="mono">acc_clr</text>
+
+          <!-- S_RELU Circle (770, 308, r=63) -->
+          <circle cx="770" cy="308" r="63" fill="var(--blk-bg)" stroke="var(--line-strong)" stroke-width="1.6"/>
+          <text x="770" y="282" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="500" class="mono">S_RELU</text>
+          <text x="770" y="298" text-anchor="middle" fill="var(--muted)" font-size="9.5" class="mono">001000</text>
+          <line x1="715" y1="308" x2="825" y2="308" stroke="var(--line)" stroke-width="1"/>
+          <text x="770" y="332" text-anchor="middle" fill="var(--text-sec)" font-size="9.5" class="mono">relu_en</text>
+
+          <!-- Transitions -->
+          <!-- IDLE -> FETCH -->
+          <line x1="233" y1="112" x2="403" y2="112" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#arw)"/>
+          <text x="318" y="102" text-anchor="middle" fill="var(--amber)" font-size="9.5" class="mono">start = 1</text>
+
+          <!-- FETCH -> MAC -->
+          <line x1="533" y1="112" x2="703" y2="112" stroke="var(--blue)" stroke-width="1.5" marker-end="url(#arw-b)"/>
+          <text x="618" y="102" text-anchor="middle" fill="var(--text-sec)" font-size="9.5" class="mono">always</text>
+
+          <!-- MAC -> FETCH Inner Loop Curved Arc -->
+          <path d="M 728 65 Q 620 8, 514 65" fill="none" stroke="var(--blue)" stroke-width="1.6" marker-end="url(#arw-b)"/>
+          <text x="620" y="26" text-anchor="middle" fill="var(--blue-text)" font-size="9.5" class="mono">Ea = 0 (inner loop &times;784)</text>
+
+          <!-- MAC -> RELU -->
+          <line x1="770" y1="175" x2="770" y2="241" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#arw)"/>
+          <text x="822" y="212" text-anchor="middle" fill="var(--text-sec)" font-size="9.5" class="mono">Ea = 1 (783)</text>
+
+          <!-- RELU -> OUTPUT -->
+          <line x1="707" y1="308" x2="537" y2="308" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#arw)"/>
+          <text x="622" y="298" text-anchor="middle" fill="var(--text-sec)" font-size="9.5" class="mono">always</text>
+
+          <!-- OUTPUT -> FETCH Outer Loop -->
+          <line x1="470" y1="245" x2="470" y2="179" stroke="var(--green)" stroke-width="1.6" marker-end="url(#arw-g)"/>
+          <text x="536" y="212" text-anchor="middle" fill="var(--green)" font-size="9.5" class="mono">En = 0 (&times;3)</text>
+
+          <!-- OUTPUT -> DONE -->
+          <line x1="407" y1="308" x2="237" y2="308" stroke="var(--green)" stroke-width="1.6" marker-end="url(#arw-g)"/>
+          <text x="322" y="298" text-anchor="middle" fill="var(--green)" font-size="9.5" class="mono">En = 1</text>
+
+          <!-- DONE -> IDLE -->
+          <line x1="170" y1="245" x2="170" y2="179" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#arw)"/>
+          <text x="124" y="212" text-anchor="middle" fill="var(--muted)" font-size="9.5" class="mono">start = 0</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">09 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 10: BOOLEAN EQUATIONS                                            -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Boolean Equations</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <div class="card" style="justify-content:center;gap:12px">
+          <div class="card-title"><span>Next-State Logic (<span class="mono">D0..D5</span>)</span><span class="tag blue mono">13 Gates</span></div>
+          <div class="mono" style="font-size:15.5px;line-height:2.05;color:var(--text)">
+            D0 = (Q0 + Q5) &middot; S&prime;<br />
+            D1 = (Q0 &middot; S) + (Q2 &middot; Ea&prime;) + (Q4 &middot; En&prime;)<br />
+            D2 = Q1<br />
+            D3 = Q2 &middot; Ea<br />
+            D4 = Q3<br />
+            D5 = (Q4 &middot; En) + (Q5 &middot; S)
+          </div>
+        </div>
+
+        <div class="card" style="justify-content:center;gap:12px">
+          <div class="card-title"><span>Moore Output Equations</span><span class="tag green mono">1 OR Gate + Wires</span></div>
+          <div class="mono" style="font-size:15px;line-height:1.95;color:var(--text)">
+            agu_clr &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q0<br />
+            mem_en &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q1<br />
+            mac_en &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q2<br />
+            agu_inc &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q2<br />
+            relu_en &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q3<br />
+            output_valid = Q4<br />
+            acc_clr &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q0 + Q4<br />
+            done &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;= Q5
+          </div>
+        </div>
+      </div>
+
+      <div class="formula-bar mono" style="font-size:13px;color:var(--text-sec)">
+        S = start &nbsp;&middot;&nbsp; Ea = (act_addr == 783) &nbsp;&middot;&nbsp; En = (neuron_count == 2) &nbsp;&middot;&nbsp; Total = 6 D-FFs + 14 Gates (3 NOT, 7 AND, 4 OR)
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">10 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 11: GATE-LEVEL SCHEMATIC                                         -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Gate-Level Schematic</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="svg-frame" style="background:#ffffff;padding:10px 16px">
+        <img src="fsm_gate_schematic.png" alt="Gate-Level Logic Schematic" style="max-width:100%;max-height:62vh;width:auto;height:auto;object-fit:contain;display:block" />
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">11 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 12: VERILOG-2005 RTL                                             -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Verilog-2005 Implementation</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-3">
+        <div>
+          <div class="mono" style="font-size:11.5px;color:var(--blue-text);margin-bottom:8px">1 &middot; Encoding &amp; State Register</div>
+          <pre class="rtl mono"><span class="kw">localparam</span> <span class="st">S_IDLE</span>   = 6'b000001;
+<span class="kw">localparam</span> <span class="st">S_FETCH</span>  = 6'b000010;
+<span class="kw">localparam</span> <span class="st">S_MAC</span>    = 6'b000100;
+<span class="kw">localparam</span> <span class="st">S_RELU</span>   = 6'b001000;
+<span class="kw">localparam</span> <span class="st">S_OUTPUT</span> = 6'b010000;
+<span class="kw">localparam</span> <span class="st">S_DONE</span>   = 6'b100000;
+
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
+  <span class="kw">if</span> (!rst_n)
+    current_state &lt;= <span class="st">S_IDLE</span>;
+  <span class="kw">else</span>
+    current_state &lt;= next_state;</pre>
+        </div>
+
+        <div>
+          <div class="mono" style="font-size:11.5px;color:var(--blue-text);margin-bottom:8px">2 &middot; Combinational Next-State</div>
+          <pre class="rtl mono"><span class="kw">always</span> @(*) <span class="kw">begin</span>
+  next_state = current_state;
+  <span class="kw">case</span> (current_state)
+    <span class="st">S_IDLE</span>:   <span class="kw">if</span> (start) next_state = <span class="st">S_FETCH</span>;
+    <span class="st">S_FETCH</span>:  next_state = <span class="st">S_MAC</span>;
+    <span class="st">S_MAC</span>:    next_state = (act_idx == 783)
+                         ? <span class="st">S_RELU</span> : <span class="st">S_FETCH</span>;
+    <span class="st">S_RELU</span>:   next_state = <span class="st">S_OUTPUT</span>;
+    <span class="st">S_OUTPUT</span>: next_state = (neuron_cnt == 2)
+                         ? <span class="hl">S_DONE</span> : <span class="st">S_FETCH</span>;
+    <span class="st">S_DONE</span>:   <span class="kw">if</span> (!start) next_state = <span class="st">S_IDLE</span>;
+    <span class="wa">default</span>:  next_state = <span class="st">S_IDLE</span>;
+  <span class="kw">endcase</span>
+<span class="kw">end</span></pre>
+        </div>
+
+        <div>
+          <div class="mono" style="font-size:11.5px;color:var(--blue-text);margin-bottom:8px">3 &middot; Registered Moore Outputs</div>
+          <pre class="rtl mono"><span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
+  <span class="kw">if</span> (!rst_n) <span class="kw">begin</span>
+    acc_clr &lt;= 1'b1; agu_clr &lt;= 1'b1;
+    <span class="cm">// all other enables &lt;= 1'b0</span>
+  <span class="kw">end else begin</span>
+    <span class="cm">// default all enables &lt;= 1'b0</span>
+    <span class="kw">case</span> (next_state)
+      <span class="st">S_IDLE</span>:   {acc_clr, agu_clr} &lt;= 2'b11;
+      <span class="st">S_FETCH</span>:  mem_en             &lt;= 1'b1;
+      <span class="st">S_MAC</span>:    {mac_en, agu_inc}  &lt;= 2'b11;
+      <span class="st">S_RELU</span>:   relu_en            &lt;= 1'b1;
+      <span class="st">S_OUTPUT</span>: {output_valid,acc_clr}&lt;=2'b11;
+      <span class="hl">S_DONE</span>:   done               &lt;= 1'b1;
+    <span class="kw">endcase</span>
+  <span class="kw">end</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">12 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 13: MEMORY MAP & AGU                                             -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Memory Map &amp; AGU</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="card">
+        <div class="card-title">
+          <span class="mono">weight_mem (2,352 &times; 4-bit signed ROM)</span>
+          <span class="mono" style="font-size:11.5px;color:var(--blue-text)">weight_addr = neuron &times; 784 + pixel</span>
+        </div>
+        <div class="grid-3" style="margin-top:6px">
+          <div class="card" style="padding:13px;border-color:var(--blue);background:var(--blue-soft)">
+            <span class="mono" style="font-size:12.5px;color:var(--text)">Neuron 0 &middot; Square</span>
+            <span class="mono" style="font-size:11.5px;color:var(--blue-text)">Addr 0 &ndash; 783</span>
+          </div>
+          <div class="card" style="padding:13px">
+            <span class="mono" style="font-size:12.5px;color:var(--text)">Neuron 1 &middot; Triangle</span>
+            <span class="mono" style="font-size:11.5px;color:var(--text-sec)">Addr 784 &ndash; 1,567</span>
+          </div>
+          <div class="card" style="padding:13px;border-color:var(--green);background:var(--green-soft)">
+            <span class="mono" style="font-size:12.5px;color:var(--text)">Neuron 2 &middot; Circle</span>
+            <span class="mono" style="font-size:11.5px;color:var(--green)">Addr 1,568 &ndash; 2,351</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>Dual AGU Counters (<span class="mono">agu.v</span>)</span><span class="tag blue mono">Zero Mul</span></div>
+          <div class="card-text">
+            &bull; <span class="mono" style="color:var(--text)">weight_addr[11:0]</span> increments linearly <span class="mono">0 &rarr; 2351</span> without resetting between neurons.<br />
+            &bull; <span class="mono" style="color:var(--text)">act_addr[9:0]</span> wraps <span class="mono">783 &rarr; 0</span> every neuron to replay the 28&times;28 image 3 times.<br />
+            &bull; Priority: <span class="mono">!rst_n</span> &gt; <span class="mono">agu_clr</span> (<span class="mono">S_IDLE</span>) &gt; <span class="mono">agu_inc</span> (<span class="mono">S_MAC</span>).
+          </div>
+        </div>
+
+        <div class="card">
+          <table class="min-tbl compact">
+            <thead>
+              <tr><th>Memory</th><th>Organization</th><th>Addr Bits</th><th>Read Timing</th></tr>
+            </thead>
+            <tbody class="mono">
+              <tr><td style="color:var(--text)">weight_mem</td><td>2,352 &times; 4b</td><td>12b</td><td>1-cycle sync (<span class="mono">mem_en</span>)</td></tr>
+              <tr><td style="color:var(--text)">act_mem</td><td>784 &times; 4b</td><td>10b</td><td>1-cycle sync (<span class="mono">mem_en</span>)</td></tr>
+              <tr><td style="color:var(--text)">bias_mem</td><td>3 &times; 24b</td><td>2b</td><td>0-cycle combinational</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">13 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 14: SIGNED MAC UNIT                                              -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Signed MAC Unit</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="svg-frame">
+        <svg viewBox="0 0 880 215" xmlns="http://www.w3.org/2000/svg">
+          <rect x="20" y="34" width="122" height="44" rx="6" fill="var(--blk-bg)" stroke="var(--blue)"/>
+          <text x="81" y="54" text-anchor="middle" fill="var(--text)" font-size="10" class="mono">weight [3:0]</text>
+          <text x="81" y="69" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">signed [-8..+7]</text>
+
+          <rect x="20" y="110" width="122" height="44" rx="6" fill="var(--blk-bg)" stroke="var(--green)"/>
+          <text x="81" y="130" text-anchor="middle" fill="var(--text)" font-size="10" class="mono">act [3:0]</text>
+          <text x="81" y="145" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">signed [-8..+7]</text>
+
+          <circle cx="206" cy="94" r="26" fill="var(--amber-soft)" stroke="var(--amber)" stroke-width="1.5"/>
+          <text x="206" y="92" text-anchor="middle" fill="var(--amber)" font-size="13" class="mono">&times;</text>
+          <text x="206" y="106" text-anchor="middle" fill="var(--amber)" font-size="8" class="mono">signed</text>
+          <line x1="142" y1="56" x2="183" y2="82" stroke="var(--wire)" stroke-width="1.5"/>
+          <line x1="142" y1="132" x2="183" y2="106" stroke="var(--wire)" stroke-width="1.5"/>
+
+          <line x1="232" y1="94" x2="302" y2="94" stroke="var(--wire)" stroke-width="1.6"/>
+          <text x="267" y="84" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">8b [-56..64]</text>
+          <rect x="302" y="62" width="146" height="64" rx="6" fill="var(--blk-bg)" stroke="var(--line-strong)"/>
+          <text x="375" y="88" text-anchor="middle" fill="var(--text)" font-size="10" class="mono">Sign-Extend 24b</text>
+          <text x="375" y="108" text-anchor="middle" fill="var(--muted)" font-size="8.8" class="mono">{{16{p[7]}}, p[7:0]}</text>
+
+          <line x1="448" y1="94" x2="500" y2="94" stroke="var(--wire)" stroke-width="1.6"/>
+          <circle cx="526" cy="94" r="24" fill="var(--blue-soft)" stroke="var(--blue)" stroke-width="1.5"/>
+          <text x="526" y="99" text-anchor="middle" fill="var(--blue-text)" font-size="14" class="mono">+</text>
+
+          <line x1="550" y1="94" x2="594" y2="94" stroke="var(--wire)" stroke-width="1.6"/>
+          <rect x="594" y="60" width="132" height="68" rx="6" fill="var(--blk-bg)" stroke="var(--line-strong)"/>
+          <text x="660" y="86" text-anchor="middle" fill="var(--text)" font-size="10" class="mono">Saturation MUX</text>
+          <text x="660" y="104" text-anchor="middle" fill="var(--muted)" font-size="8.5" class="mono">+7FFFFF / -800000</text>
+
+          <line x1="726" y1="94" x2="762" y2="94" stroke="var(--blue)" stroke-width="1.8"/>
+          <rect x="762" y="54" width="98" height="80" rx="6" fill="var(--green-soft)" stroke="var(--green)" stroke-width="1.5"/>
+          <text x="811" y="84" text-anchor="middle" fill="var(--text)" font-size="10.5" class="mono">24b Reg</text>
+          <text x="811" y="102" text-anchor="middle" fill="var(--green)" font-size="9.5" class="mono">mac_out</text>
+          <text x="811" y="120" text-anchor="middle" fill="var(--muted)" font-size="8" class="mono">acc_clr / mac_en</text>
+
+          <polyline points="811,134 811,182 526,182 526,118" fill="none" stroke="var(--green)" stroke-width="1.5"/>
+          <text x="668" y="198" text-anchor="middle" fill="var(--green)" font-size="9" class="mono">mac_out [23:0] feedback (cleared to 0 in S_IDLE &amp; S_OUTPUT)</text>
+        </svg>
+      </div>
+
+      <div class="grid-3">
+        <div class="card" style="padding:13px 16px">
+          <div class="card-title"><span class="mono">Signed 4b &times; 4b</span></div>
+          <div class="bullet-list">
+            <div><span class="mono">$signed</span> operands</div>
+            <div>Range <span class="mono">-56..+64</span> (8-bit)</div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 16px">
+          <div class="card-title"><span class="mono">Why 24 Bits?</span></div>
+          <div class="bullet-list">
+            <div>Max sum <span class="mono">+50,176</span> &gt; 16b signed</div>
+            <div>24-bit covers <span class="mono">&plusmn;8.38M</span></div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 16px">
+          <div class="card-title"><span class="mono">Clamping Safety</span></div>
+          <div class="bullet-list">
+            <div>Clamps to <span class="mono">7FFFFF / 800000</span></div>
+            <div>Prevents wrap-around</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">14 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 15: RELU & ARGMAX                                                -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">ReLU &amp; Argmax Units</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2">
+        <div class="card" style="justify-content:space-between">
+          <div>
+            <div class="card-title"><span class="mono">relu_unit.v</span><span class="tag blue mono">Sign-Bit MUX</span></div>
+            <pre class="rtl mono" style="margin-top:12px"><span class="kw">wire signed</span> [23:0] relu_val =
+    data_in[23] ? 24'd0 : data_in;
+
+<span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
+  <span class="kw">if</span> (!rst_n)       data_out &lt;= 24'd0;
+  <span class="kw">else if</span> (relu_en) data_out &lt;= relu_val;</pre>
+          </div>
+          <div class="bullet-list">
+            <div>Sign bit <span class="mono">data_in[23] == 1</span> &rarr; clamps to <span class="mono">0</span></div>
+            <div>Registered on <span class="mono">relu_en</span>; stable during <span class="mono">S_OUTPUT</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="justify-content:space-between">
+          <div>
+            <div class="card-title"><span class="mono">argmax_unit.v</span><span class="tag green mono">Zero-Cycle Lag</span></div>
+            <pre class="rtl mono" style="margin-top:12px"><span class="kw">if</span> (done_in) <span class="kw">begin</span>
+  max_score &lt;= 24'h800000; current_index &lt;= 0;
+<span class="kw">end else if</span> (score_valid) <span class="kw">begin</span>
+  <span class="kw">if</span> ((current_index == 0) || (score &gt; max_score)) <span class="kw">begin</span>
+    max_score &lt;= score;
+    predicted_class &lt;= current_index;
+  <span class="kw">end</span>
+  current_index &lt;= current_index + 1'b1;
+<span class="kw">end</span></pre>
+          </div>
+          <div class="bullet-list">
+            <div>Updates <span class="mono">predicted_class</span> on final <span class="mono">S_OUTPUT</span> edge</div>
+            <div>Strict <span class="mono">&gt;</span> keeps lower index on ties</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">15 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 16: TIMING & FPGA SYNTHESIS                                      -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Cycle Timing &amp; FPGA Synthesis</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="formula-bar mono">
+        N = 1 (<span style="color:var(--amber)">IDLE&rarr;FETCH</span>) + 3 &times; [ 2 &times; 784 (<span style="color:var(--blue-text)">FETCH+MAC</span>) + 1 (<span style="color:var(--text-sec)">RELU</span>) + 1 (<span style="color:var(--green)">OUTPUT</span>) ] = <strong>4,711 cycles</strong> &times; 20 ns = <span style="color:var(--blue-text)">94.22 &mu;s</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:0.35fr 1fr 1fr 1fr;gap:10px">
+        <div class="card" style="padding:11px;border-color:var(--amber);background:var(--amber-soft);text-align:center">
+          <span class="mono" style="font-size:12px;color:var(--amber)">+1 cyc</span>
+          <span class="mono" style="font-size:11px;color:var(--text-sec)">Start</span>
+        </div>
+        <div class="card" style="padding:11px 15px;border-color:var(--blue);background:var(--blue-soft)">
+          <div class="card-title"><span class="mono">Neuron 0</span><span class="mono" style="color:var(--blue-text)">1,570 cyc</span></div>
+          <div class="mono" style="font-size:11px;color:var(--text-sec)">1,568 F/M + RELU + OUT</div>
+        </div>
+        <div class="card" style="padding:11px 15px">
+          <div class="card-title"><span class="mono">Neuron 1</span><span class="mono">1,570 cyc</span></div>
+          <div class="mono" style="font-size:11px;color:var(--text-sec)">1,568 F/M + RELU + OUT</div>
+        </div>
+        <div class="card" style="padding:11px 15px;border-color:var(--green);background:var(--green-soft)">
+          <div class="card-title"><span class="mono">Neuron 2</span><span class="mono" style="color:var(--green)">1,570 cyc</span></div>
+          <div class="mono" style="font-size:11px;color:var(--text-sec)">1,568 F/M + RELU + OUT</div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="card" style="padding:15px 17px">
+          <div class="mono" style="font-size:11px;color:var(--muted)">LOGIC CELLS (ALMs)</div>
+          <div class="mono" style="font-size:26px;color:var(--text)">1,468</div>
+          <div class="card-text" style="font-size:12.5px">Mask ROM + 24b Adders + MUX</div>
+        </div>
+        <div class="card" style="padding:15px 17px">
+          <div class="mono" style="font-size:11px;color:var(--muted)">DEDICATED REGISTERS</div>
+          <div class="mono" style="font-size:26px;color:var(--blue-text)">113 FFs</div>
+          <div class="card-text" style="font-size:12.5px">6 FSM D-FFs + 107 Datapath</div>
+        </div>
+        <div class="card" style="padding:15px 17px">
+          <div class="mono" style="font-size:11px;color:var(--muted)">DUAL-PORT SRAM</div>
+          <div class="mono" style="font-size:26px;color:var(--green)">3,136 b</div>
+          <div class="card-text" style="font-size:12.5px">784 &times; 4b M10K Image Buffer</div>
+        </div>
+        <div class="card" style="padding:15px 17px">
+          <div class="mono" style="font-size:11px;color:var(--muted)">DSP MULTIPLIERS</div>
+          <div class="mono" style="font-size:26px;color:var(--amber)">1 DSP</div>
+          <div class="card-text" style="font-size:12.5px">Quartus 25.1 &middot; Cyclone V &middot; 0 Err</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">16 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 17: VERIFICATION                                                 -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Verification &amp; Golden Scores</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div class="card" style="justify-content:center">
+          <div class="grid-3" style="gap:12px">
+            <div class="hm-card sm"><canvas id="t-can-0" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T1 Clean Sq</span></div>
+            <div class="hm-card sm"><canvas id="t-can-1" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T2 Clean Tri</span></div>
+            <div class="hm-card sm"><canvas id="t-can-2" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T3 Clean Cir</span></div>
+            <div class="hm-card sm"><canvas id="t-can-3" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T4 Noisy Sq</span></div>
+            <div class="hm-card sm"><canvas id="t-can-4" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T5 Shifted Cir</span></div>
+            <div class="hm-card sm"><canvas id="t-can-5" width="28" height="28"></canvas><span class="mono" style="font-size:10.5px">T6 Noisy Tri</span></div>
+          </div>
+        </div>
+
+        <div class="card" style="justify-content:space-between">
+          <table class="min-tbl compact">
+            <thead>
+              <tr><th>#</th><th>Test Vector</th><th>Pred</th><th>ReLU Scores [Sq, Tri, Cir]</th><th>Status</th></tr>
+            </thead>
+            <tbody class="mono">
+              <tr><td>1</td><td style="font-family:Inter,sans-serif">Clean Square</td><td>00</td><td style="color:var(--text)">[1068, 0, 0]</td><td><span class="tag green">PASS</span></td></tr>
+              <tr><td>2</td><td style="font-family:Inter,sans-serif">Clean Triangle</td><td>01</td><td style="color:var(--text)">[0, 938, 0]</td><td><span class="tag green">PASS</span></td></tr>
+              <tr><td>3</td><td style="font-family:Inter,sans-serif">Clean Circle</td><td>10</td><td style="color:var(--text)">[0, 0, 899]</td><td><span class="tag green">PASS</span></td></tr>
+              <tr><td>4</td><td style="font-family:Inter,sans-serif">Noisy Square</td><td>00</td><td style="color:var(--text)">[483, 0, 0]</td><td><span class="tag green">PASS</span></td></tr>
+              <tr><td>5</td><td style="font-family:Inter,sans-serif">Noisy Shifted Circle</td><td>10</td><td style="color:var(--text)">[47, 0, 573]</td><td><span class="tag green">PASS</span></td></tr>
+              <tr><td>6</td><td style="font-family:Inter,sans-serif">Noisy Triangle</td><td>01</td><td style="color:var(--text)">[0, 661, 0]</td><td><span class="tag green">PASS</span></td></tr>
+            </tbody>
+          </table>
+
+          <div class="formula-bar mono" style="font-size:12px;padding:10px 14px">
+            Toolchain: Python (NumPy) &rarr; QuestaSim / Icarus Verilog &rarr; Quartus Prime 25.1
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">17 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 18: SIMULATION WAVEFORMS                                         -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Simulation Waveforms</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="wave-stack">
+        <div class="wave-panel">
+          <div class="mono" style="font-size:11px;color:var(--blue-text);padding-left:4px">
+            A &middot; Full 6-Test Run &mdash; 3&times; output_valid pulses &amp; exact scores (1068, 938, 899, 483, 573, 661)
+          </div>
+          <img src="slides/wave_full_crop.png" alt="Full 6-Test QuestaSim Waveform" />
+        </div>
+
+        <div class="wave-panel">
+          <div class="mono" style="font-size:11px;color:var(--green);padding-left:4px">
+            B &middot; Zoom at Inference Completion &mdash; 000010 (FETCH) &rarr; 000100 (MAC) &rarr; 001000 (RELU) &rarr; 010000 (OUT) &rarr; 100000 (DONE, class=2)
+          </div>
+          <img src="slides/wave_zoom_crop.png" alt="Zoomed S_DONE QuestaSim Waveform" />
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">18 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 19: EMBEDDED DEMO                                                -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Demo</h2>
+      </div>
+    </div>
+
+    <div class="s-body" style="padding:10px 0">
+      <div class="demo-embed">
+        <iframe id="demo-frame" src="chip_live_demo.html" title="Interactive Hardware Chip Demo"></iframe>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">19 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 20: CONCLUSION                                                   -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Conclusion</h2>
+      </div>
+    </div>
+
+    <div class="s-body" style="gap:24px">
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-title"><span>What We Built</span><span class="tag blue mono">7 Modules</span></div>
+          <div class="bullet-list">
+            <div>Standalone Verilog-2005 neural accelerator</div>
+            <div>4,711 cycles / image (94.22 &mu;s @ 50 MHz)</div>
+            <div>1,468 Cyclone V logic cells, 0 errors</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Key Design Decisions</span><span class="tag green mono">One-Hot Moore</span></div>
+          <div class="bullet-list">
+            <div>6 D-FF + 14-gate glitch-free controller</div>
+            <div>Dedicated <span class="mono">S_FETCH</span> for 1-cycle memory read</div>
+            <div>24-bit saturating MAC &amp; zero-lag Argmax</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>Limitation</span><span class="tag amber mono">Bias = 0</span></div>
+          <div class="bullet-list">
+            <div>4-bit quantized biases round to <span class="mono">0</span></div>
+            <div>24-bit bias adder synthesized &amp; verified</div>
+            <div>Unexercised by trained weights</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">20 / 21</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 21: TEAM PHOTO & THANK YOU                                       -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Thank You &middot; Questions?</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="photo-placeholder"></div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">21 / 21</span>
+    </div>
+  </section>
+
+  <script>
+    const HW_BUNDLE = { "weights": "F000F000DF00F0F0EF1F111F0F10E0200F1FF001000FF0F00FF0010022000FF0F010E0F00FFF10FF0EFF010210220EEDEEEFFF00102F0000E220013111FDBBCECF0222202FF0F100224441EEC9BBE1323343101111022334440DCDBDD01435332F210F01162644FFACCEC125663220F110F2043763200EF1E34656521102100002245540F0F2143543311E2F00FEF332333100F11125422EF1E2FFF0E00133FEF1FE022210FDEE0FF00EDDE00FFFE0FFFF040F0DEE1110EEDDEE210F1F0FF0100EEDFF1F11FDCCD0120F0FEE0E1FFFEDD001010EEEE00E00FE1EFEF00FEDE003010EE0E01FFEFCFF1002DFFEEF010FFFF0F220F0FFEFEF01F00D00100110F12211F02F01FE11133E12F0FE0E02123201EE010222332F0FF020101343220EDCEEE1322241100010F10343300DEDEDEF1334310D00FE1022324120EEEE01121321FFFEF00112020FEEDDCCD0100231FF0F01F110200FFFEDDCDEF02210011F012F0030FFEEFEEEE0FF00220F2F00FE0F0F10FF1F011F0F000010F10FFF0012F0010EF01EFF0FF00200F20000F100000FF000EF00F101F1F0100F01000F01FF00F1110F0000E10F1FF011F0F001100F1F10FFFF1F000100F10F1FF00E00210FFE000F0F01FEFF100201001FF000F20F00F0E0000EF022020F0F0E10F01FFF10FF0EEFF132221FEFF0F000FE0F10FEFFFE0022210EEEF010E001F0110FFEEFFF111FFDCDEEF10F0110FE1FEDBDCEF0FEEDCBD0FFD00F1F10FDDDCCDF2110ECCBDEE10FF00F000DDCBEE0F2110ECDCCE0001100010EEDDEE012211ECCBCFEFF0FE000FDBCED0023111FDCDEEFF0F10F1F1DCDEF11122200DDEDE11001FF0FFDCEEF01013302FFFE0F0F02F0112F0E1F111222201D00EFF1001010F10E0F00011211001EF1F10010000121202223322231211FFF010F0F113332313021122321210F0E0E11234120F10010F022322411FF011F00322100DF0FE2212031111F01E12003221FFFEFF21122132F00F00112F01E10FF11F301021211F110F02110FF1020002010FF10E1F002FFF0F0100F00F2002FFFF1F0E100F0F01F0F011F0F00E10010E0110F010010101E0E1010E01FF10FF12010010102F310011F0E00E1011002F0FFE0F0F00111011E1010101FF000FE20DF001110111F0F111F11012E0EDE00111321102010E0FF0111F0FFDEF12144434100DEEEDF111101F0CAEE1315331FDEDEE0FFF1F0FFCEBBFE11133340EDCBDDFF110120EDD9CD1230123F0ECBCEFF0F11201DDCCFF112000FECCCE001F0001FFFDDFF1011F0012EEEF1F1000E1221202110FE0F122F3111100F10020423312200FE212312222120F0124465222E0F1F02203524311FF00246633110000F022436532101F0234543300E0F1F01033444120F1F234352210F11D21101364411001F24431F31E0F1FFEF0F3224201E11230D00FF0F00ED11001011011001F11DDEEF1EEFF00FFCDDEFF1101F10EBDCACFFF00FEFBABCBE1FF1F10FECAACCF123431EFCBDAEFFE01FFEDBB9BF02444420EEBABFF0001000CDBCBD0244641EDEBDDEF01110FFDEFDD103334322EEDD1FF0000F2FE0F1F0012153120FFFE0F111E1000FF00F2020F20F00011D0FF000111FF1FFF1010E010010DFF0F1F0F0000F11F010F1000100310020", "presets": [
+      "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000244444444444444442000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000004777777777777777740000000000477777777777777774000000000047777777777777777400000000002444444444444444420000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000220000000000000000000000000055000000000000000000000000027720000000000000000000000005775000000000000000000000002777720000000000000000000000577775000000000000000000000277777720000000000000000000057777775000000000000000000027777777720000000000000000005777777775000000000000000002777777777720000000000000000577777777775000000000000000277777777777720000000000000057777777777775000000000000027777777777777720000000000005777777777777775000000000002777777777777777720000000000577777777777777775000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002467764200000000000000000015777777775100000000000000027777777777772000000000000017777777777777710000000000005777777777777775000000000002777777777777777720000000000477777777777777774000000000067777777777777777600000000007777777777777777770000000000777777777777777777000000000067777777777777777600000000004777777777777777740000000000277777777777777772000000000005777777777777775000000000000177777777777777100000000000002777777777777200000000000000015777777775100000000000000000024677642000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "F0E10F2F12F02200FF0111E0D0E01E12EF2F12220F1C3120D2022001F0EFDF240F20D04E21230EF0D03EFECE11EF01BF0020FD0101302003EC2D000001EEEC2010104FFFF20F1E1F0000077257F76E77215DE010F1E1000003477736577777703230001200000F5272507477557140FF2100000007D7F6E36F656751E21000E1FE4776477776756767412FEC0F2FF0E556D775677676735F00F2010F3357457403270667647000E2E0F02E7477227677D724D17012E0E01FF0770376436472765771EEED40E0E0765777674E604466F110E13012F1726477767775756071DFF11F30F07773376675676775130F01F0101067761077165D047050D21EFBD0F0F7177707276774F77F2F12E41E035756E77571E70D616120DFE1CE02372647F4F6717637740E121DFF2F6757665550757F55721F1F21F0FFF1011E211DEFF311DF31DF10000F20F15DF202F00F00000CD1100F000204F01E11F0FD0F001F221FE0D0C01F1EF00F200E0D02E3CB13FF3300113FF14F003F00E1040D141EF42F100201FEFE1E22F01FD3",
+      "CFFF1100F3D3EF12F0110EEFDEB1102012C431E011FA00DE31CD1F101E0C2F3F3004111000D10D1DF112F11E00E2E0EF1E35342F2310FE2F1213F05E020347F65775201F1F0211001F100F1570666675722300FFF0F000DDF367574F77767763DFEC0E0140010677566557765654F11D10222D4F2477577445065762EF0E02F02F01367666736756776542012FF1E30066547767766E775611FF0E011F0336675567F57746703103ED0EEE036674556F6577647764ED001F21D3677677753676746730110F011F017677557251775777F11010FE0E0056565577464574770101EE21000E2664556376474552EF002E0F3402135567774756465FF1F0EF00F2F102177767F65671CFE0D0EF22FF221F10E7676374101F011F0F231F012C0F103134012F2F0EF101E200EE0040F231FF03FED0232F01F12FEB000DE2001F21C00FF001F0CE0FF1FF103002F120D0112320121000F22E2E02D130F1F3F10E0E0EE020F2231F2F21410FE310F304F1F03E1D111FF20EE42E1FF33DD003D0C012FD11FEF0E0224F32EF3E",
+      "123222E001EE4FE02312E031C102DEF2F0F010FE0FFF0E41EE0113DF241021230EE10224001DF1230F0F0EF0C2110E1F0D430EEE2F0FF1F22F12C11FF1002EFE240FEFF11DFF2FFFE3E213D21E242E113E0202012E0DE0FFF1F20DFD011210FE020F10F1211112F0702F000E000001201EE2030F410351D0C02F10310122E0D0C0112E157511E21DD1112F1F14120F00014F766F0D00F111F2E0203F1001F1D5777EDE1F3E10F0001ECD2E00F075476F101FEEF11E021F3223FE270D6F67FF10F00FEFFD1FEE0CF0446765101F1F0FF2F11122FE011056667777E1FFF01F2E21DFF10FF37767677775FFF112F0EFF0F0110356675477752F2E0F210003EF1F375677677776311301F10010200EE737167766770EE011100D1FF2E27675C7F6771FF2111E3011D1F305673567E575516500E0DFE12E0E7515653E357707462F0DEF110213223F233444403405D133EE011E2B012F3E11E21E320EDF1D0E00EF01F3F2F0EE02FF11FF1012002002E21001FD2D1DF0F1111F0E2132F0210EE0E000F021F1F01120002D"
+    ] };
+
+    function toSigned4(hexChar) {
+      const v = parseInt(hexChar, 16) & 0xF;
+      return (v & 0x8) ? (v - 16) : v;
+    }
+
+    function renderHeatmaps() {
+      const isLight = document.documentElement.classList.contains('light');
+      const baseBg = isLight ? [250, 250, 250] : [12, 12, 15];
+
+      for (let n = 0; n < 3; n++) {
+        const cv = document.getElementById('w-can-' + n);
+        if (!cv) continue;
+        const ctx = cv.getContext('2d');
+        const img = ctx.createImageData(28, 28);
+        const offset = n * 784;
+        for (let i = 0; i < 784; i++) {
+          const s = toSigned4(HW_BUNDLE.weights[offset + i]);
+          let r = baseBg[0], g = baseBg[1], b = baseBg[2];
+          if (s > 0) {
+            const a = s / 7;
+            r = Math.round(baseBg[0] + (245 - baseBg[0]) * a);
+            g = Math.round(baseBg[1] + (158 - baseBg[1]) * a);
+            b = Math.round(baseBg[2] + (11 - baseBg[2]) * a);
+          } else if (s < 0) {
+            const a = (-s) / 8;
+            r = Math.round(baseBg[0] + (43 - baseBg[0]) * a);
+            g = Math.round(baseBg[1] + (138 - baseBg[1]) * a);
+            b = Math.round(baseBg[2] + (255 - baseBg[2]) * a);
+          }
+          img.data[i * 4] = r;
+          img.data[i * 4 + 1] = g;
+          img.data[i * 4 + 2] = b;
+          img.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      for (let t = 0; t < 6; t++) {
+        const cv = document.getElementById('t-can-' + t);
+        if (!cv) continue;
+        const ctx = cv.getContext('2d');
+        const img = ctx.createImageData(28, 28);
+        const hex = HW_BUNDLE.presets[t];
+        for (let i = 0; i < 784; i++) {
+          const s = toSigned4(hex[i]);
+          let r = baseBg[0], g = baseBg[1], b = baseBg[2];
+          if (s > 0) {
+            const a = s / 7;
+            const fg = isLight ? [0, 102, 255] : [244, 244, 245];
+            r = Math.round(baseBg[0] + (fg[0] - baseBg[0]) * a);
+            g = Math.round(baseBg[1] + (fg[1] - baseBg[1]) * a);
+            b = Math.round(baseBg[2] + (fg[2] - baseBg[2]) * a);
+          } else if (s < 0) {
+            const a = (-s) / 8 * 0.55;
+            r = Math.round(baseBg[0] + (43 - baseBg[0]) * a);
+            g = Math.round(baseBg[1] + (138 - baseBg[1]) * a);
+            b = Math.round(baseBg[2] + (255 - baseBg[2]) * a);
+          }
+          img.data[i * 4] = r;
+          img.data[i * 4 + 1] = g;
+          img.data[i * 4 + 2] = b;
+          img.data[i * 4 + 3] = 255;
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+    }
+
+    const demoFrame = document.getElementById('demo-frame');
+    const btnThemeCircle = document.getElementById('btn-theme-circle');
+    const themeIcon = document.getElementById('theme-icon');
+
+    function syncThemeIcon(isLight) {
+      themeIcon.innerHTML = isLight
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+        : '<circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>';
+    }
+
+    btnThemeCircle.addEventListener('click', () => {
+      btnThemeCircle.blur();
+      const isLight = document.documentElement.classList.toggle('light');
+      syncThemeIcon(isLight);
+      renderHeatmaps();
+      if (demoFrame && demoFrame.contentWindow) {
+        demoFrame.contentWindow.postMessage({ type: 'chip-theme', light: isLight }, '*');
+      }
+    });
+
+    renderHeatmaps();
+
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let cur = 0;
+
+    function goTo(idx) {
+      cur = Math.max(0, Math.min(slides.length - 1, idx));
+      slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+      window.focus();
+    }
+
+    function handleNavKey(e) {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault();
+        goTo(cur + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        goTo(cur - 1);
+      } else if (e.key === 'Home') {
+        goTo(0);
+      } else if (e.key === 'End') {
+        goTo(slides.length - 1);
+      }
+    }
+
+    window.addEventListener('keydown', handleNavKey);
+
+    window.addEventListener('message', (e) => {
+      if (e.data && e.data.type === 'slide-nav') {
+        handleNavKey({ key: e.data.key, preventDefault: () => {} });
+      }
+    });
+
+    if (demoFrame) {
+      demoFrame.addEventListener('load', () => {
+        const isLight = document.documentElement.classList.contains('light');
+        demoFrame.contentWindow.postMessage({ type: 'chip-theme', light: isLight }, '*');
+      });
+    }
+  </script>
+</body>
+
+</html>
