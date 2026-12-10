@@ -597,7 +597,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">01 / 21</span>
+      <span class="mono">01 / 22</span>
     </div>
   </section>
 
@@ -642,7 +642,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">02 / 21</span>
+      <span class="mono">02 / 22</span>
     </div>
   </section>
 
@@ -683,7 +683,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">03 / 21</span>
+      <span class="mono">03 / 22</span>
     </div>
   </section>
 
@@ -762,7 +762,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">04 / 21</span>
+      <span class="mono">04 / 22</span>
     </div>
   </section>
 
@@ -927,7 +927,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">05 / 21</span>
+      <span class="mono">05 / 22</span>
     </div>
   </section>
 
@@ -976,7 +976,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">06 / 21</span>
+      <span class="mono">06 / 22</span>
     </div>
   </section>
 
@@ -1036,7 +1036,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">07 / 21</span>
+      <span class="mono">07 / 22</span>
     </div>
   </section>
 
@@ -1075,7 +1075,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">08 / 21</span>
+      <span class="mono">08 / 22</span>
     </div>
   </section>
 
@@ -1200,7 +1200,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">09 / 21</span>
+      <span class="mono">09 / 22</span>
     </div>
   </section>
 
@@ -1250,7 +1250,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">10 / 21</span>
+      <span class="mono">10 / 22</span>
     </div>
   </section>
 
@@ -1272,7 +1272,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">11 / 21</span>
+      <span class="mono">11 / 22</span>
     </div>
   </section>
 
@@ -1345,7 +1345,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">12 / 21</span>
+      <span class="mono">12 / 22</span>
     </div>
   </section>
 
@@ -1408,7 +1408,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">13 / 21</span>
+      <span class="mono">13 / 22</span>
     </div>
   </section>
 
@@ -1492,42 +1492,337 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">14 / 21</span>
+      <span class="mono">14 / 22</span>
     </div>
   </section>
 
-  <!-- ================================================================ -->
-  <!-- 15: RELU & ARGMAX                                                -->
+<!-- ================================================================ -->
+  <!-- 15: RELU UNIT — CLEAN 2-CASE BINARY FLOW                        -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
       <div>
-        <h2 class="s-title">ReLU &amp; Argmax Units</h2>
+        <h2 class="s-title">ReLU Unit &mdash; <span class="mono">relu_unit.v</span></h2>
       </div>
     </div>
 
-    <div class="s-body">
+    <div class="s-body" style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- ÜST: SADECE 2 NET DURUM (MSB = 1 NEGATİF | MSB = 0 POZİTİF) -->
       <div class="grid-2">
-        <div class="card" style="justify-content:space-between">
-          <div>
-            <div class="card-title"><span class="mono">relu_unit.v</span><span class="tag blue mono">Sign-Bit MUX</span></div>
-            <pre class="rtl mono" style="margin-top:12px"><span class="kw">wire signed</span> [23:0] relu_val =
+
+        <!-- DURUM 1: MSB = 1 (NEGATİF -> SIFIRLA) -->
+        <div class="card" style="padding:14px 18px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #ef4444;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.85em; font-weight:800; color:#ef4444;">MSB = 1 &middot; NEGATIVE</span>
+            <span class="tag mono" style="background:rgba(239,68,68,0.16); color:#ef4444;">MUX &rarr; 24'd0</span>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0;">
+            <div class="mono" style="display:inline-flex; align-items:center; gap:4px; font-size:1.15em; font-weight:800;">
+              <span style="padding:3px 9px; border-radius:6px; background:#ef4444; color:#fff;">1</span>
+              <span style="opacity:0.85;">111...1010</span>
+            </div>
+            <span class="mono" style="font-size:1.3em; font-weight:800; color:#ef4444;">&rarr;</span>
+            <div class="mono" style="font-size:1.15em; font-weight:800; color:#ef4444;">0000...0000</div>
+          </div>
+
+          <div class="mono" style="font-size:0.78em; text-align:center; opacity:0.8;">
+            Sign bit <b style="color:#ef4444;">data_in[23] == 1</b> &rarr; Clamped to <b>0</b>
+          </div>
+        </div>
+
+        <!-- DURUM 2: MSB = 0 (POZİTİF -> AYNEN GEÇİR) -->
+        <div class="card" style="padding:14px 18px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #22c55e;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.85em; font-weight:800; color:#22c55e;">MSB = 0 &middot; POSITIVE</span>
+            <span class="tag green mono">MUX &rarr; data_in</span>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:center; gap:14px; margin:14px 0;">
+            <div class="mono" style="display:inline-flex; align-items:center; gap:4px; font-size:1.15em; font-weight:800;">
+              <span style="padding:3px 9px; border-radius:6px; background:#22c55e; color:#fff;">0</span>
+              <span style="opacity:0.85;">000...1010</span>
+            </div>
+            <span class="mono" style="font-size:1.3em; font-weight:800; color:#22c55e;">&rarr;</span>
+            <div class="mono" style="font-size:1.15em; font-weight:800; color:#22c55e;">0000...1010</div>
+          </div>
+
+          <div class="mono" style="font-size:0.78em; text-align:center; opacity:0.8;">
+            Sign bit <b style="color:#22c55e;">data_in[23] == 0</b> &rarr; Passes unchanged
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ALT: SADE DEVRE ŞEMASI + KOMPAKT RTL KOD -->
+      <div class="grid-2">
+        <!-- Sol: Kompakt Devre Elemanları Şeması -->
+        <div class="card" style="padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="card-title">
+            <span>Hardware Logic</span>
+            <span class="tag blue mono">0 Comparators &middot; 1 MUX &middot; 24 FFs</span>
+          </div>
+          <svg viewBox="0 0 475 148" style="width:100%; height:auto; max-height:155px; display:block; margin-top:4px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- data_in[23:0] Girişi -->
+            <text x="6" y="34" fill="#3b82f6" font-family="monospace" font-size="10.5" font-weight="bold">data_in[23:0]</text>
+            <line x1="90" y1="30" x2="154" y2="30" stroke="#3b82f6" stroke-width="2.2"/>
+            <polygon points="154,26 162,30 154,34" fill="#3b82f6"/>
+
+            <!-- Sign Bit Dalı (çakışmasız) -->
+            <circle cx="104" cy="30" r="3.5" fill="#f59e0b"/>
+            <polyline points="104,30 104,122 184,122 184,86" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4,3"/>
+            <polygon points="180,88 184,80 188,88" fill="#f59e0b"/>
+            <text x="144" y="138" text-anchor="middle" fill="#f59e0b" font-family="monospace" font-size="10" font-weight="bold">data_in[23] (MSB)</text>
+
+            <!-- 24'd0 Girişi (kablonun sağında, temiz) -->
+            <text x="114" y="72" fill="#ef4444" font-family="monospace" font-size="10.5" font-weight="bold">24'd0</text>
+            <line x1="148" y1="68" x2="154" y2="68" stroke="#ef4444" stroke-width="2.2"/>
+            <polygon points="154,64 162,68 154,72" fill="#ef4444"/>
+
+            <!-- 2:1 MUX -->
+            <polygon points="162,18 206,30 206,72 162,84" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="2.2"/>
+            <text x="169" y="36" fill="#3b82f6" font-family="monospace" font-size="10.5" font-weight="bold">0</text>
+            <text x="169" y="72" fill="#ef4444" font-family="monospace" font-size="10.5" font-weight="bold">1</text>
+            <text x="187" y="55" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10.5" font-weight="bold">MUX</text>
+
+            <!-- MUX -> D-FF -->
+            <line x1="206" y1="51" x2="262" y2="51" stroke="#3b82f6" stroke-width="2.2"/>
+            <polygon points="262,47 270,51 262,55" fill="#3b82f6"/>
+            <text x="236" y="43" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9.5" opacity="0.8">relu_val</text>
+
+            <!-- clk Girişi -->
+            <text x="248" y="85" text-anchor="end" fill="currentColor" font-family="monospace" font-size="9.5" opacity="0.75">clk</text>
+            <line x1="252" y1="81" x2="270" y2="81" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+
+            <!-- 24-Bit D-FF Register -->
+            <rect x="270" y="20" width="114" height="82" rx="4" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="2.2"/>
+            <text x="278" y="55" fill="currentColor" font-family="monospace" font-size="10.5" font-weight="bold">D</text>
+            <polygon points="270,76 280,81 270,86" fill="none" stroke="currentColor" stroke-width="1.6"/>
+            <text x="376" y="55" text-anchor="end" fill="currentColor" font-family="monospace" font-size="10.5" font-weight="bold">Q</text>
+            <text x="327" y="48" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="11" font-weight="bold">24-bit</text>
+            <text x="327" y="64" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="10" font-weight="bold">D-FF Reg</text>
+            <text x="302" y="95" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="9" font-weight="bold">EN</text>
+            <text x="354" y="95" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="9" font-weight="bold">CLR</text>
+
+            <!-- relu_en Girişi -->
+            <line x1="302" y1="124" x2="302" y2="108" stroke="#22c55e" stroke-width="2"/>
+            <polygon points="298,110 302,102 306,110" fill="#22c55e"/>
+            <text x="302" y="138" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="10" font-weight="bold">relu_en</text>
+
+            <!-- rst_n (Active-Low) Girişi -->
+            <circle cx="354" cy="106" r="3.8" fill="none" stroke="#ef4444" stroke-width="1.8"/>
+            <line x1="354" y1="124" x2="354" y2="110" stroke="#ef4444" stroke-width="1.8"/>
+            <text x="354" y="138" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="10" font-weight="bold">rst_n</text>
+
+            <!-- Çıkış -->
+            <line x1="384" y1="51" x2="410" y2="51" stroke="#22c55e" stroke-width="2.4"/>
+            <polygon points="410,47 418,51 410,55" fill="#22c55e"/>
+            <text x="422" y="48" fill="#22c55e" font-family="monospace" font-size="10" font-weight="bold">data_out</text>
+            <text x="422" y="61" fill="currentColor" font-family="monospace" font-size="9.5" opacity="0.75">[23:0]</text>
+          </svg>
+        </div>
+
+        <!-- Sağ: Kompakt RTL Kod -->
+        <div class="card" style="padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="card-title">
+            <span class="mono">relu_unit.v</span>
+            <span class="tag blue mono">f(z) = max(0, z)</span>
+          </div>
+          <pre class="rtl mono" style="margin:6px 0 0; font-size:0.86em;"><span class="kw">wire signed</span> [23:0] relu_val =
     data_in[23] ? 24'd0 : data_in;
 
 <span class="kw">always</span> @(<span class="kw">posedge</span> clk <span class="kw">or negedge</span> rst_n)
   <span class="kw">if</span> (!rst_n)       data_out &lt;= 24'd0;
   <span class="kw">else if</span> (relu_en) data_out &lt;= relu_val;</pre>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">15 / 22</span>
+    </div>
+  </section>
+
+<!-- ================================================================ -->
+  <!-- 16: ARGMAX UNIT — STATIC 4-STEP VISUAL FLOW                     -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Argmax Unit &mdash; <span class="mono">argmax_unit.v</span></h2>
+      </div>
+    </div>
+
+    <div class="s-body" style="display:flex; flex-direction:column; gap:14px;">
+
+      <!-- ÜST: 4 ADIMLI GÖRSEL AKIŞ (TIKLAMA YOK, SOLDAN SAĞA) -->
+      <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px;">
+
+        <!-- ADIM 1: SQUARE -->
+        <div class="card" style="padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #3b82f6;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.76em; font-weight:800; color:#3b82f6;">1. NEURON 0</span>
+            <svg width="20" height="20" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="none" stroke="#3b82f6" stroke-width="2.5"/></svg>
           </div>
-          <div class="bullet-list">
-            <div>Sign bit <span class="mono">data_in[23] == 1</span> &rarr; clamps to <span class="mono">0</span></div>
-            <div>Registered on <span class="mono">relu_en</span>; stable during <span class="mono">S_OUTPUT</span></div>
+          <div style="text-align:center; margin:10px 0 8px;">
+            <div class="mono" style="font-size:1.5em; font-weight:800;">+47</div>
+            <div class="mono" style="font-size:0.75em; opacity:0.7;">Square (idx = 0)</div>
+          </div>
+          <div style="text-align:center; padding:5px 6px; border-radius:6px; background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.4); color:#22c55e; font-size:0.76em; font-weight:700;" class="mono">
+            idx == 0 &rarr; LOAD
+          </div>
+          <div class="mono" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(128,128,128,0.3); font-size:0.76em; display:flex; justify-content:space-between;">
+            <span>max: <b>47</b></span>
+            <span style="color:#3b82f6;"><b>00</b></span>
           </div>
         </div>
 
-        <div class="card" style="justify-content:space-between">
-          <div>
-            <div class="card-title"><span class="mono">argmax_unit.v</span><span class="tag green mono">Zero-Cycle Lag</span></div>
-            <pre class="rtl mono" style="margin-top:12px"><span class="kw">if</span> (done_in) <span class="kw">begin</span>
+        <!-- ADIM 2: TRIANGLE -->
+        <div class="card" style="padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #ef4444;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.76em; font-weight:800; color:#ef4444;">2. NEURON 1</span>
+            <svg width="20" height="20" viewBox="0 0 24 24"><polygon points="12,4 21,20 3,20" fill="none" stroke="#ef4444" stroke-width="2.5"/></svg>
+          </div>
+          <div style="text-align:center; margin:10px 0 8px;">
+            <div class="mono" style="font-size:1.5em; font-weight:800; color:#ef4444;">0</div>
+            <div class="mono" style="font-size:0.75em; opacity:0.7;">Triangle (ReLU)</div>
+          </div>
+          <div style="text-align:center; padding:5px 6px; border-radius:6px; background:rgba(239,68,68,0.14); border:1px solid rgba(239,68,68,0.4); color:#ef4444; font-size:0.76em; font-weight:700;" class="mono">
+            0 &gt; 47? NO (HOLD)
+          </div>
+          <div class="mono" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(128,128,128,0.3); font-size:0.76em; display:flex; justify-content:space-between; opacity:0.85;">
+            <span>max: <b>47</b></span>
+            <span><b>00</b></span>
+          </div>
+        </div>
+
+        <!-- ADIM 3: CIRCLE -->
+        <div class="card" style="padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #22c55e;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.76em; font-weight:800; color:#22c55e;">3. NEURON 2</span>
+            <svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="none" stroke="#22c55e" stroke-width="2.5"/></svg>
+          </div>
+          <div style="text-align:center; margin:10px 0 8px;">
+            <div class="mono" style="font-size:1.5em; font-weight:800; color:#22c55e;">+573</div>
+            <div class="mono" style="font-size:0.75em; opacity:0.7;">Circle (idx = 2)</div>
+          </div>
+          <div style="text-align:center; padding:5px 6px; border-radius:6px; background:rgba(34,197,94,0.18); border:1px solid #22c55e; color:#22c55e; font-size:0.76em; font-weight:700;" class="mono">
+            573 &gt; 47? YES!
+          </div>
+          <div class="mono" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(128,128,128,0.3); font-size:0.76em; display:flex; justify-content:space-between;">
+            <span>max: <b style="color:#22c55e;">573</b></span>
+            <span style="color:#22c55e;"><b>10</b></span>
+          </div>
+        </div>
+
+        <!-- ADIM 4: S_DONE -->
+        <div class="card" style="padding:12px 14px; display:flex; flex-direction:column; justify-content:space-between; border-top:3px solid #f59e0b; background:rgba(34,197,94,0.06);">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="mono" style="font-size:0.76em; font-weight:800; color:#f59e0b;">4. S_DONE</span>
+            <span class="mono" style="font-size:0.72em; color:#22c55e; font-weight:800;">0-LAG</span>
+          </div>
+          <div style="text-align:center; margin:10px 0 8px;">
+            <div class="mono" style="font-size:1.35em; font-weight:800; color:#22c55e;">CIRCLE</div>
+            <div class="mono" style="font-size:0.78em; font-weight:700; color:#22c55e;">OUT = 2'b10</div>
+          </div>
+          <div style="text-align:center; padding:5px 6px; border-radius:6px; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.45); color:#f59e0b; font-size:0.74em; font-weight:700;" class="mono">
+            done_in &rarr; RESET
+          </div>
+          <div class="mono" style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(128,128,128,0.3); font-size:0.72em; text-align:center; opacity:0.8;">
+            max &lt;= 24'h800000
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ALT: SADE DEVRE ŞEMASI + KOMPAKT RTL KOD -->
+      <div class="grid-2">
+        <!-- Sol: Kompakt Devre Elemanları Şeması -->
+        <div class="card" style="padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="card-title">
+            <span>Hardware Logic</span>
+            <span class="tag blue mono">1 Comparator &middot; Strict &gt;</span>
+          </div>
+         <svg viewBox="0 0 490 148" style="width:100%; height:auto; max-height:155px; display:block; margin-top:4px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Girişler -->
+            <text x="6" y="34" fill="#3b82f6" font-family="monospace" font-size="10.5" font-weight="bold">score</text>
+            <line x1="42" y1="30" x2="82" y2="30" stroke="#3b82f6" stroke-width="2.2"/>
+            <polygon points="82,26 88,30 82,34" fill="#3b82f6"/>
+
+            <text x="6" y="92" fill="#a855f7" font-family="monospace" font-size="10.5" font-weight="bold">idx[1:0]</text>
+            <line x1="58" y1="88" x2="76" y2="88" stroke="#a855f7" stroke-width="2"/>
+            <polyline points="76,88 76,81 98,81" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+            <polyline points="76,88 76,95 98,95" fill="none" stroke="#a855f7" stroke-width="1.8"/>
+
+            <!-- score_valid Girişi -->
+            <text x="6" y="132" fill="#22c55e" font-family="monospace" font-size="10" font-weight="bold">score_valid</text>
+            <polyline points="78,128 232,128 232,82 246,82" fill="none" stroke="#22c55e" stroke-width="2"/>
+
+            <!-- Comparator A > B -->
+            <polygon points="88,18 152,28 152,54 88,64" fill="rgba(245,158,11,0.15)" stroke="#f59e0b" stroke-width="2"/>
+            <text x="120" y="45" text-anchor="middle" fill="#f59e0b" font-family="monospace" font-size="12.5" font-weight="bold">A &gt; B</text>
+
+            <!-- NOR Kapısı (idx[1:0] == 2'b00) -->
+            <path d="M 94,72 Q 124,72 142,88 Q 124,104 94,104 Q 106,88 94,72 Z" fill="rgba(168,85,247,0.14)" stroke="#a855f7" stroke-width="2"/>
+            <circle cx="147" cy="88" r="4" fill="rgba(168,85,247,0.2)" stroke="#a855f7" stroke-width="2"/>
+            <text x="116" y="92" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="9.5" font-weight="bold">NOR</text>
+
+            <!-- OR Kapısı -->
+            <polyline points="152,41 168,41 168,58 184,58" fill="none" stroke="#f59e0b" stroke-width="2"/>
+            <polyline points="151,88 168,88 168,74 184,74" fill="none" stroke="#a855f7" stroke-width="2"/>
+            <path d="M 178,48 Q 208,48 226,66 Q 208,84 178,84 Q 190,66 178,48 Z" fill="rgba(59,130,246,0.16)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="202" y="70" text-anchor="middle" fill="#3b82f6" font-family="monospace" font-size="10.5" font-weight="bold">OR</text>
+
+            <!-- AND Kapısı (score_valid ile birleştirme) -->
+            <line x1="226" y1="66" x2="246" y2="66" stroke="#3b82f6" stroke-width="2"/>
+            <path d="M 246,56 L 268,56 A 17,17 0 0,1 268,90 L 246,90 Z" fill="rgba(34,197,94,0.18)" stroke="#22c55e" stroke-width="2.2"/>
+            <text x="263" y="77" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="10" font-weight="bold">AND</text>
+
+            <!-- EN Hattı -> D-FF'ler (çakışmasız sola çekildi) -->
+            <line x1="285" y1="73" x2="296" y2="73" stroke="#22c55e" stroke-width="2.2"/>
+            <polyline points="296,73 296,44 334,44" fill="none" stroke="#22c55e" stroke-width="2"/>
+            <polyline points="296,73 296,112 334,112" fill="none" stroke="#22c55e" stroke-width="2"/>
+
+            <!-- D-FF 1: max_score -->
+            <text x="330" y="29" text-anchor="end" fill="#3b82f6" font-family="monospace" font-size="8.5" font-weight="bold">score&rarr;</text>
+            <rect x="334" y="16" width="118" height="50" rx="4" fill="rgba(59,130,246,0.12)" stroke="#3b82f6" stroke-width="2"/>
+            <text x="339" y="29" fill="currentColor" font-family="monospace" font-size="9" font-weight="bold">D</text>
+            <text x="339" y="47" fill="#22c55e" font-family="monospace" font-size="8.5" font-weight="bold">EN</text>
+            <polygon points="334,53 341,57 334,61" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="396" y="36" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10.5" font-weight="bold">max_score</text>
+            <text x="396" y="52" text-anchor="middle" fill="#3b82f6" font-family="monospace" font-size="8.5">D-FF [23:0]</text>
+            <text x="448" y="47" text-anchor="end" fill="#f59e0b" font-family="monospace" font-size="8" font-weight="bold">RST</text>
+
+            <!-- done_in -> max_score RST -->
+            <line x1="452" y1="44" x2="462" y2="44" stroke="#f59e0b" stroke-width="1.8"/>
+            <text x="464" y="42" fill="#f59e0b" font-family="monospace" font-size="8.5" font-weight="bold">done</text>
+            <text x="464" y="52" fill="#f59e0b" font-family="monospace" font-size="8.5" font-weight="bold">_in</text>
+
+            <!-- Geri besleme (max_score -> B) -->
+            <polyline points="393,16 393,5 70,5 70,52 82,52" fill="none" stroke="#3b82f6" stroke-width="1.6" stroke-dasharray="4,3"/>
+            <polygon points="82,48 88,52 82,56" fill="#3b82f6"/>
+
+            <!-- D-FF 2: pred_class -->
+            <text x="330" y="97" text-anchor="end" fill="#a855f7" font-family="monospace" font-size="8.5" font-weight="bold">idx&rarr;</text>
+            <rect x="334" y="84" width="118" height="50" rx="4" fill="rgba(34,197,94,0.14)" stroke="#22c55e" stroke-width="2"/>
+            <text x="339" y="97" fill="currentColor" font-family="monospace" font-size="9" font-weight="bold">D</text>
+            <text x="339" y="115" fill="#22c55e" font-family="monospace" font-size="8.5" font-weight="bold">EN</text>
+            <polygon points="334,121 341,125 334,129" fill="none" stroke="currentColor" stroke-width="1.5"/>
+            <text x="396" y="104" text-anchor="middle" fill="#22c55e" font-family="monospace" font-size="10.5" font-weight="bold">pred_class</text>
+            <text x="396" y="120" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="8.5">D-FF [1:0] &rarr; OUT</text>
+          </svg>
+        </div>
+
+        <!-- Sağ: Kompakt RTL Kod -->
+        <div class="card" style="padding:12px 16px; display:flex; flex-direction:column; justify-content:space-between;">
+          <div class="card-title">
+            <span class="mono">argmax_unit.v</span>
+            <span class="tag green mono">Tie &rarr; Lower Index</span>
+          </div>
+          <pre class="rtl mono" style="margin:6px 0 0; font-size:0.8em;"><span class="kw">if</span> (done_in) <span class="kw">begin</span>
   max_score &lt;= 24'h800000; current_index &lt;= 0;
 <span class="kw">end else if</span> (score_valid) <span class="kw">begin</span>
   <span class="kw">if</span> ((current_index == 0) || (score &gt; max_score)) <span class="kw">begin</span>
@@ -1536,23 +1831,19 @@
   <span class="kw">end</span>
   current_index &lt;= current_index + 1'b1;
 <span class="kw">end</span></pre>
-          </div>
-          <div class="bullet-list">
-            <div>Updates <span class="mono">predicted_class</span> on final <span class="mono">S_OUTPUT</span> edge</div>
-            <div>Strict <span class="mono">&gt;</span> keeps lower index on ties</div>
-          </div>
         </div>
       </div>
+
     </div>
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">15 / 21</span>
+      <span class="mono">16 / 22</span>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 16: TIMING & FPGA SYNTHESIS                                      -->
+  <!-- 17: TIMING & FPGA SYNTHESIS                                      -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1611,12 +1902,12 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">16 / 21</span>
+      <span class="mono">17 / 22</span>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 17: VERIFICATION                                                 -->
+  <!-- 18: VERIFICATION                                                 -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1662,12 +1953,12 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">17 / 21</span>
+      <span class="mono">18 / 22</span>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 18: SIMULATION WAVEFORMS                                         -->
+  <!-- 19: SIMULATION WAVEFORMS                                         -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1696,12 +1987,12 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">18 / 21</span>
+      <span class="mono">19 / 22</span>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 19: EMBEDDED DEMO                                                -->
+  <!-- 20: EMBEDDED DEMO                                                -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1718,12 +2009,12 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">19 / 21</span>
+      <span class="mono">20 / 22</span>
     </div>
   </section>
 
   <!-- ================================================================ -->
-  <!-- 20: CONCLUSION                                                   -->
+  <!-- 21: CONCLUSION                                                   -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1763,7 +2054,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">20 / 21</span>
+      <span class="mono">21 / 22</span>
     </div>
   </section>
 
@@ -1783,7 +2074,7 @@
 
     <div class="s-foot">
       <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">21 / 21</span>
+      <span class="mono">22 / 22</span>
     </div>
   </section>
 
