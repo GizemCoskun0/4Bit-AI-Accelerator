@@ -619,9 +619,9 @@
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Inputs, Outputs &amp; Handshake</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Control Plane &amp; Datapath</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">AI Model &amp; 4-Bit Quantization</span></div>
+            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Moore State Diagram</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">One-Hot Moore Encoding</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Next-State Truth Table</span></div>
-            <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Moore State Diagram</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Boolean Equations</span></div>
             <div class="outline-row"><span class="mono" style="color:var(--blue-text)">&bull;</span><span style="color:var(--text)">Gate-Level Schematic</span></div>
           </div>
@@ -983,104 +983,7 @@
   <!-- ================================================================ -->
   <!-- 07: STATE ENCODING                                               -->
   <!-- ================================================================ -->
-  <section class="slide">
-    <div class="s-head">
-      <div>
-        <h2 class="s-title">One-Hot Moore Encoding</h2>
-      </div>
-    </div>
-
-    <div class="s-body">
-      <div class="grid-2-wide">
-        <div class="card">
-          <table class="min-tbl">
-            <thead>
-              <tr><th>State</th><th>Q5..Q0</th><th>FF</th><th>Active Moore Outputs (= 1)</th></tr>
-            </thead>
-            <tbody>
-              <tr><td class="mono" style="color:var(--text)">S_IDLE</td><td class="mono">000001</td><td class="mono">Q0</td><td class="mono">agu_clr, acc_clr</td></tr>
-              <tr><td class="mono" style="color:var(--blue-text)">S_FETCH</td><td class="mono">000010</td><td class="mono">Q1</td><td class="mono">mem_en</td></tr>
-              <tr><td class="mono" style="color:var(--blue-text)">S_MAC</td><td class="mono">000100</td><td class="mono">Q2</td><td class="mono">mac_en, agu_inc</td></tr>
-              <tr><td class="mono" style="color:var(--text)">S_RELU</td><td class="mono">001000</td><td class="mono">Q3</td><td class="mono">relu_en</td></tr>
-              <tr><td class="mono" style="color:var(--amber)">S_OUTPUT</td><td class="mono">010000</td><td class="mono">Q4</td><td class="mono">output_valid, acc_clr</td></tr>
-              <tr><td class="mono" style="color:var(--green)">S_DONE</td><td class="mono">100000</td><td class="mono">Q5</td><td class="mono">done</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div style="display:flex;flex-direction:column;gap:14px">
-          <div class="card" style="padding:15px 18px">
-            <div class="card-title"><span>Moore Architecture</span><span class="tag blue mono">Glitch-Free</span></div>
-            <div class="bullet-list">
-              <div>Outputs depend only on state</div>
-              <div>No async input glitches</div>
-            </div>
-          </div>
-          <div class="card" style="padding:15px 18px">
-            <div class="card-title"><span>One-Hot Efficiency</span><span class="tag green mono">6 D-FFs &middot; 14 Gates</span></div>
-            <div class="bullet-list">
-              <div>1 flip-flop per state</div>
-              <div>Direct wire taps, minimal logic</div>
-            </div>
-          </div>
-          <div class="card" style="padding:15px 18px">
-            <div class="card-title"><span>Safety &amp; Memory Latency</span><span class="tag amber mono">58 Unused</span></div>
-            <div class="bullet-list">
-              <div>58 illegal codes &rarr; <span class="mono">S_IDLE</span></div>
-              <div><span class="mono">S_FETCH</span> absorbs 1-cycle RAM read</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="s-foot">
-      <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">07 / 22</span>
-    </div>
-  </section>
-
-  <!-- ================================================================ -->
-  <!-- 08: NEXT-STATE TRUTH TABLE                                       -->
-  <!-- ================================================================ -->
-  <section class="slide">
-    <div class="s-head">
-      <div>
-        <h2 class="s-title">Next-State Truth Table</h2>
-      </div>
-    </div>
-
-    <div class="s-body">
-      <div class="card" style="padding:12px 18px">
-        <table class="min-tbl compact">
-          <thead>
-            <tr><th>rst_n</th><th>Current State</th><th>Q5..Q0</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D5..D0</th><th>Action</th></tr>
-          </thead>
-          <tbody class="mono">
-            <tr><td><span class="tag red">0</span></td><td>Any State</td><td style="color:var(--muted)">XXXXXX</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Async reset overrides all inputs</td></tr>
-            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Hold idle until start = 1</td></tr>
-            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Start inference &rarr; read pixel 0</td></tr>
-            <tr><td>1</td><td>S_FETCH</td><td>000010</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>000100</td><td style="font-family:Inter,sans-serif">Unconditional 1-cycle memory wait</td></tr>
-            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Inner loop: next pixel (0..782)</td></tr>
-            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>001000</td><td style="font-family:Inter,sans-serif">Pixel 783 done &rarr; latch ReLU</td></tr>
-            <tr><td>1</td><td>S_RELU</td><td>001000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>010000</td><td style="font-family:Inter,sans-serif">Publish score &amp; clear MAC</td></tr>
-            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Outer loop: next neuron (0, 1)</td></tr>
-            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">All 3 neurons finished</td></tr>
-            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">Hold result while start stays high</td></tr>
-            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Handshake complete &rarr; return idle</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="s-foot">
-      <span>Erciyes University &middot; Department of Software Engineering</span>
-      <span class="mono">08 / 22</span>
-    </div>
-  </section>
-
-  <!-- ================================================================ -->
-  <!-- 09: MOORE STATE DIAGRAM (CIRCULAR NODES)                         -->
+  <!-- 07: MOORE STATE DIAGRAM (CIRCULAR NODES)                         -->
   <!-- ================================================================ -->
   <section class="slide">
     <div class="s-head">
@@ -1195,6 +1098,105 @@
           <line x1="170" y1="245" x2="170" y2="179" stroke="var(--line-strong)" stroke-width="1.5" marker-end="url(#arw)"/>
           <text x="124" y="212" text-anchor="middle" fill="var(--muted)" font-size="9.5" class="mono">start = 0</text>
         </svg>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">07 / 22</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 08: ONE-HOT MOORE ENCODING                                       -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">One-Hot Moore Encoding</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="grid-2-wide">
+        <div class="card">
+          <table class="min-tbl">
+            <thead>
+              <tr><th>State</th><th>Q5..Q0</th><th>FF</th><th>Active Moore Outputs (= 1)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="mono" style="color:var(--text)">S_IDLE</td><td class="mono">000001</td><td class="mono">Q0</td><td class="mono">agu_clr, acc_clr</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">S_FETCH</td><td class="mono">000010</td><td class="mono">Q1</td><td class="mono">mem_en</td></tr>
+              <tr><td class="mono" style="color:var(--blue-text)">S_MAC</td><td class="mono">000100</td><td class="mono">Q2</td><td class="mono">mac_en, agu_inc</td></tr>
+              <tr><td class="mono" style="color:var(--text)">S_RELU</td><td class="mono">001000</td><td class="mono">Q3</td><td class="mono">relu_en</td></tr>
+              <tr><td class="mono" style="color:var(--amber)">S_OUTPUT</td><td class="mono">010000</td><td class="mono">Q4</td><td class="mono">output_valid, acc_clr</td></tr>
+              <tr><td class="mono" style="color:var(--green)">S_DONE</td><td class="mono">100000</td><td class="mono">Q5</td><td class="mono">done</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>Moore Architecture</span><span class="tag blue mono">Glitch-Free</span></div>
+            <div class="bullet-list">
+              <div>Outputs depend only on state</div>
+              <div>No async input glitches</div>
+            </div>
+          </div>
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>One-Hot Efficiency</span><span class="tag green mono">6 D-FFs &middot; 14 Gates</span></div>
+            <div class="bullet-list">
+              <div>1 flip-flop per state</div>
+              <div>Direct wire taps, minimal logic</div>
+            </div>
+          </div>
+          <div class="card" style="padding:15px 18px">
+            <div class="card-title"><span>Safety &amp; Memory Latency</span><span class="tag amber mono">58 Unused</span></div>
+            <div class="bullet-list">
+              <div>58 illegal codes &rarr; <span class="mono">S_IDLE</span></div>
+              <div><span class="mono">S_FETCH</span> absorbs 1-cycle RAM read</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="s-foot">
+      <span>Erciyes University &middot; Department of Software Engineering</span>
+      <span class="mono">08 / 22</span>
+    </div>
+  </section>
+
+  <!-- ================================================================ -->
+  <!-- 09: NEXT-STATE TRUTH TABLE                                       -->
+  <!-- ================================================================ -->
+  <section class="slide">
+    <div class="s-head">
+      <div>
+        <h2 class="s-title">Next-State Truth Table</h2>
+      </div>
+    </div>
+
+    <div class="s-body">
+      <div class="card" style="padding:12px 18px">
+        <table class="min-tbl compact">
+          <thead>
+            <tr><th>rst_n</th><th>Current State</th><th>Q5..Q0</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D5..D0</th><th>Action</th></tr>
+          </thead>
+          <tbody class="mono">
+            <tr><td><span class="tag red">0</span></td><td>Any State</td><td style="color:var(--muted)">XXXXXX</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Async reset overrides all inputs</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Hold idle until start = 1</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>000001</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Start inference &rarr; read pixel 0</td></tr>
+            <tr><td>1</td><td>S_FETCH</td><td>000010</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>000100</td><td style="font-family:Inter,sans-serif">Unconditional 1-cycle memory wait</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Inner loop: next pixel (0..782)</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>000100</td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>001000</td><td style="font-family:Inter,sans-serif">Pixel 783 done &rarr; latch ReLU</td></tr>
+            <tr><td>1</td><td>S_RELU</td><td>001000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>010000</td><td style="font-family:Inter,sans-serif">Publish score &amp; clear MAC</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Outer loop: next neuron (0, 1)</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>010000</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">All 3 neurons finished</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">Hold result while start stays high</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>100000</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Handshake complete &rarr; return idle</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
