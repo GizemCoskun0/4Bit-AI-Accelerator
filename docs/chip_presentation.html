@@ -1201,20 +1201,20 @@
         <div class="card-title" style="font-size:12px"><span>Next-State Truth Table</span><span class="tag blue mono">Q5..Q0 &rarr; D5..D0</span></div>
         <table class="min-tbl tight">
           <thead>
-            <tr><th>rst_n</th><th>Current State (Q5..Q0)</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D5..D0</th><th>Action</th></tr>
+            <tr><th>rst_n</th><th>Current State (Q = 1)</th><th>S</th><th>Ea</th><th>En</th><th>Next State (D = 1)</th><th>Action</th></tr>
           </thead>
           <tbody class="mono">
-            <tr><td><span class="tag red">0</span></td><td style="white-space:nowrap">Any State <span style="color:var(--muted)">- XXXXXX</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Async reset</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- 000001</span></td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Hold idle</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- 000001</span></td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Start (px 0)</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_FETCH <span style="color:var(--muted)">- 000010</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>000100</td><td style="font-family:Inter,sans-serif">RAM wait</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_MAC <span style="color:var(--muted)">- 000100</span></td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Next pixel</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_MAC <span style="color:var(--muted)">- 000100</span></td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>001000</td><td style="font-family:Inter,sans-serif">Pixels done</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_RELU <span style="color:var(--muted)">- 001000</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>010000</td><td style="font-family:Inter,sans-serif">Latch score</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- 010000</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>000010</td><td style="font-family:Inter,sans-serif">Next neuron</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- 010000</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">All done</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_DONE <span style="color:var(--muted)">- 100000</span></td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>100000</td><td style="font-family:Inter,sans-serif">Hold result</td></tr>
-            <tr><td>1</td><td style="white-space:nowrap">S_DONE <span style="color:var(--muted)">- 100000</span></td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>000001</td><td style="font-family:Inter,sans-serif">Return idle</td></tr>
+            <tr><td><span class="tag red">0</span></td><td style="white-space:nowrap">Any State <span style="color:var(--muted)">- X</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text);white-space:nowrap">S_IDLE <span style="color:var(--muted)">- D0</span></td><td style="font-family:Inter,sans-serif">Async reset</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- Q0</span></td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- D0</span></td><td style="font-family:Inter,sans-serif">Hold idle</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- Q0</span></td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text);white-space:nowrap">S_FETCH <span style="color:var(--muted)">- D1</span></td><td style="font-family:Inter,sans-serif">Start (px 0)</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_FETCH <span style="color:var(--muted)">- Q1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text);white-space:nowrap">S_MAC <span style="color:var(--muted)">- D2</span></td><td style="font-family:Inter,sans-serif">RAM wait</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_MAC <span style="color:var(--muted)">- Q2</span></td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text);white-space:nowrap">S_FETCH <span style="color:var(--muted)">- D1</span></td><td style="font-family:Inter,sans-serif">Next pixel</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_MAC <span style="color:var(--muted)">- Q2</span></td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="white-space:nowrap">S_RELU <span style="color:var(--muted)">- D3</span></td><td style="font-family:Inter,sans-serif">Pixels done</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_RELU <span style="color:var(--muted)">- Q3</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- D4</span></td><td style="font-family:Inter,sans-serif">Latch score</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- Q4</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text);white-space:nowrap">S_FETCH <span style="color:var(--muted)">- D1</span></td><td style="font-family:Inter,sans-serif">Next neuron</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- Q4</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green);white-space:nowrap">S_DONE <span style="color:var(--muted)">- D5</span></td><td style="font-family:Inter,sans-serif">All done</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_DONE <span style="color:var(--muted)">- Q5</span></td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green);white-space:nowrap">S_DONE <span style="color:var(--muted)">- D5</span></td><td style="font-family:Inter,sans-serif">Hold result</td></tr>
+            <tr><td>1</td><td style="white-space:nowrap">S_DONE <span style="color:var(--muted)">- Q5</span></td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="white-space:nowrap">S_IDLE <span style="color:var(--muted)">- D0</span></td><td style="font-family:Inter,sans-serif">Return idle</td></tr>
           </tbody>
         </table>
       </div>
@@ -1224,7 +1224,7 @@
         <table class="min-tbl tight">
           <thead>
             <tr>
-              <th>State (Q5..Q0)</th>
+              <th>State (Q = 1)</th>
               <th style="text-transform:none;text-align:center">agu_clr</th>
               <th style="text-transform:none;text-align:center">mem_en</th>
               <th style="text-transform:none;text-align:center">mac_en</th>
@@ -1237,7 +1237,7 @@
           </thead>
           <tbody class="mono">
             <tr>
-              <td style="color:var(--text);white-space:nowrap">S_IDLE <span style="color:var(--muted)">- 000001</span></td>
+              <td style="color:var(--text);white-space:nowrap">S_IDLE <span style="color:var(--muted)">- Q0</span></td>
               <td style="text-align:center"><span class="tag green">1</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
@@ -1248,7 +1248,7 @@
               <td style="text-align:center;color:var(--muted)">0</td>
             </tr>
             <tr>
-              <td style="color:var(--blue-text);white-space:nowrap">S_FETCH <span style="color:var(--muted)">- 000010</span></td>
+              <td style="color:var(--blue-text);white-space:nowrap">S_FETCH <span style="color:var(--muted)">- Q1</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center"><span class="tag green">1</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
@@ -1259,7 +1259,7 @@
               <td style="text-align:center;color:var(--muted)">0</td>
             </tr>
             <tr>
-              <td style="color:var(--blue-text);white-space:nowrap">S_MAC <span style="color:var(--muted)">- 000100</span></td>
+              <td style="color:var(--blue-text);white-space:nowrap">S_MAC <span style="color:var(--muted)">- Q2</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center"><span class="tag green">1</span></td>
@@ -1270,7 +1270,7 @@
               <td style="text-align:center;color:var(--muted)">0</td>
             </tr>
             <tr>
-              <td style="color:var(--text);white-space:nowrap">S_RELU <span style="color:var(--muted)">- 001000</span></td>
+              <td style="color:var(--text);white-space:nowrap">S_RELU <span style="color:var(--muted)">- Q3</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
@@ -1281,7 +1281,7 @@
               <td style="text-align:center;color:var(--muted)">0</td>
             </tr>
             <tr>
-              <td style="color:var(--amber);white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- 010000</span></td>
+              <td style="color:var(--amber);white-space:nowrap">S_OUTPUT <span style="color:var(--muted)">- Q4</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
@@ -1292,7 +1292,7 @@
               <td style="text-align:center;color:var(--muted)">0</td>
             </tr>
             <tr>
-              <td style="color:var(--green);white-space:nowrap">S_DONE <span style="color:var(--muted)">- 100000</span></td>
+              <td style="color:var(--green);white-space:nowrap">S_DONE <span style="color:var(--muted)">- Q5</span></td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
               <td style="text-align:center;color:var(--muted)">0</td>
