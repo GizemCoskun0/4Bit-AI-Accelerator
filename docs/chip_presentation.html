@@ -1201,20 +1201,20 @@
         <div class="card-title" style="font-size:12px"><span>Next-State Truth Table</span><span class="tag blue mono">Q5..Q0 &rarr; D5..D0</span></div>
         <table class="min-tbl tight">
           <thead>
-            <tr><th>rst_n</th><th>Current State</th><th>Q (= 1)</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D (= 1)</th><th>Action</th></tr>
+            <tr><th>rst_n</th><th>Current State</th><th>Q (= 1)</th><th>S</th><th>Ea</th><th>En</th><th>Next State</th><th>D (= 1)</th></tr>
           </thead>
           <tbody class="mono">
-            <tr><td><span class="tag red">0</span></td><td>Any State</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>D0</td><td style="font-family:Inter,sans-serif">Async reset</td></tr>
-            <tr><td>1</td><td>S_IDLE</td><td>Q0</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>D0</td><td style="font-family:Inter,sans-serif">Hold idle</td></tr>
-            <tr><td>1</td><td>S_IDLE</td><td>Q0</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td><td style="font-family:Inter,sans-serif">Start (px 0)</td></tr>
-            <tr><td>1</td><td>S_FETCH</td><td>Q1</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>D2</td><td style="font-family:Inter,sans-serif">RAM wait</td></tr>
-            <tr><td>1</td><td>S_MAC</td><td>Q2</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td><td style="font-family:Inter,sans-serif">Next pixel</td></tr>
-            <tr><td>1</td><td>S_MAC</td><td>Q2</td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>D3</td><td style="font-family:Inter,sans-serif">Pixels done</td></tr>
-            <tr><td>1</td><td>S_RELU</td><td>Q3</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>D4</td><td style="font-family:Inter,sans-serif">Latch score</td></tr>
-            <tr><td>1</td><td>S_OUTPUT</td><td>Q4</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td><td style="font-family:Inter,sans-serif">Next neuron</td></tr>
-            <tr><td>1</td><td>S_OUTPUT</td><td>Q4</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>D5</td><td style="font-family:Inter,sans-serif">All done</td></tr>
-            <tr><td>1</td><td>S_DONE</td><td>Q5</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>D5</td><td style="font-family:Inter,sans-serif">Hold result</td></tr>
-            <tr><td>1</td><td>S_DONE</td><td>Q5</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>D0</td><td style="font-family:Inter,sans-serif">Return idle</td></tr>
+            <tr><td><span class="tag red">0</span></td><td>Any State</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--text)">S_IDLE</td><td>D0</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>Q0</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>D0</td></tr>
+            <tr><td>1</td><td>S_IDLE</td><td>Q0</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td></tr>
+            <tr><td>1</td><td>S_FETCH</td><td>Q1</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_MAC</td><td>D2</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>Q2</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td></tr>
+            <tr><td>1</td><td>S_MAC</td><td>Q2</td><td style="color:var(--muted)">X</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td>S_RELU</td><td>D3</td></tr>
+            <tr><td>1</td><td>S_RELU</td><td>Q3</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_OUTPUT</td><td>D4</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>Q4</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag amber">0</span></td><td style="color:var(--blue-text)">S_FETCH</td><td>D1</td></tr>
+            <tr><td>1</td><td>S_OUTPUT</td><td>Q4</td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td><span class="tag green">1</span></td><td style="color:var(--green)">S_DONE</td><td>D5</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>Q5</td><td><span class="tag blue">1</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td style="color:var(--green)">S_DONE</td><td>D5</td></tr>
+            <tr><td>1</td><td>S_DONE</td><td>Q5</td><td><span class="tag amber">0</span></td><td style="color:var(--muted)">X</td><td style="color:var(--muted)">X</td><td>S_IDLE</td><td>D0</td></tr>
           </tbody>
         </table>
       </div>
